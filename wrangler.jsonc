@@ -1,0 +1,33 @@
+// Cloudflare Workers static-assets config for the docs site.
+//
+// This file has to live at the **repo root**, because Workers Builds reads the
+// Wrangler config from its configured *Root directory* and that setting is
+// unset for this project. `.nvmrc` is at the root for the same reason. Moving
+// either one without moving the other breaks the build — see
+// site/README.md > Deploying to Cloudflare Workers > Project settings.
+//
+// `name` must match the Worker's name in the dashboard or the build fails.
+//
+// No `routes`: the production custom domain `docs.kiln.app` is attached during
+// cutover, not by committing it here, because adding it takes the hostname off
+// GitBook the moment a production build runs. The route to add then is
+// `{"pattern": "docs.kiln.app", "custom_domain": true}`, and it has to be added
+// with Wrangler rather than the dashboard — see the cutover procedure.
+{
+  "name": "kiln-docs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site/dist",
+    // Pages inferred this from the presence of 404.html; Workers requires it
+    // to be explicit. `site/dist/404.html` is what it serves.
+    "not_found_handling": "404-page",
+    // The site is built with trailingSlash: 'always' and build.format:
+    // 'directory', so every page is `path/index.html`.
+    "html_handling": "auto-trailing-slash"
+  },
+  // Preview URLs for non-production branches. `previews: {}` is the Pages
+  // migration guide's pairing for `preview_urls`. Preview *builds* are a
+  // dashboard setting on top of this: Settings > Build > Branch control.
+  "previews": {},
+  "preview_urls": true
+}

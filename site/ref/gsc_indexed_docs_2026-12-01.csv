@@ -1,0 +1,46 @@
+# Google Search Console indexed pages for the docs, exported 2026-12-01 (Indexing > Pages).
+# Filtered to docs.kiln.tech; the export also held 55 kiln.tech marketing URLs and 1
+# account.kiln.tech URL, which this repo does not serve. All 41 are current pages already
+# covered by a sitemap row in redirects.csv, so the export added no rows. Kept as the
+# dated record of what Google had indexed before cutover. Format: URL,last crawled.
+https://docs.kiln.tech/docs/keyboard-shortcuts,2026-11-27
+https://docs.kiln.tech/docs/synthetic-data-generation,2026-11-25
+https://docs.kiln.tech/docs/organizing-datasets,2026-11-24
+https://docs.kiln.tech/docs/issues,2026-11-24
+https://docs.kiln.tech/docs/contact-us,2026-11-23
+https://docs.kiln.tech/docs/documents-and-search-rag,2026-11-23
+https://docs.kiln.tech/docs/tools-and-mcp/connect-to-existing-agents,2026-11-23
+https://docs.kiln.tech/docs/evals-and-specs/judge-types,2026-11-23
+https://docs.kiln.tech/docs/quickstart,2026-11-22
+https://docs.kiln.tech/docs/prompts,2026-11-22
+https://docs.kiln.tech/docs/fine-tuning/guide-train-a-reasoning-model,2026-11-22
+https://docs.kiln.tech/,2026-11-22
+https://docs.kiln.tech/docs/productionizing-kiln,2026-11-22
+https://docs.kiln.tech/docs/privacy,2026-11-21
+https://docs.kiln.tech/docs/end-to-end-project-demo,2026-11-20
+https://docs.kiln.tech/docs/models-and-ai-providers,2026-11-20
+https://docs.kiln.tech/docs/fine-tuning/fine-tuning-guide,2026-11-20
+https://docs.kiln.tech/docs/optimizers,2026-11-20
+https://docs.kiln.tech/docs/evals-and-specs/llm-judges,2026-11-20
+https://docs.kiln.tech/docs/evals-and-specs/evaluations,2026-11-20
+https://docs.kiln.tech/docs/fine-tuning,2026-11-20
+https://docs.kiln.tech/docs/tools-and-mcp,2026-11-20
+https://docs.kiln.tech/docs/collaboration,2026-11-19
+https://docs.kiln.tech/docs/agents,2026-11-19
+https://docs.kiln.tech/docs/reasoning-and-chain-of-thought,2026-11-19
+https://docs.kiln.tech/docs/evals-and-specs,2026-11-16
+https://docs.kiln.tech/developers/kiln-datamodel,2026-11-15
+https://docs.kiln.tech/docs/tools-and-mcp/code-tools,2026-11-12
+https://docs.kiln.tech/docs/structured-data-json,2026-11-10
+https://docs.kiln.tech/docs/reviewing-and-rating,2026-11-08
+https://docs.kiln.tech/docs/troubleshooting-and-logs,2026-11-08
+https://docs.kiln.tech/docs/input-templates-and-feature-engineering,2026-11-08
+https://docs.kiln.tech/docs/skills,2026-11-08
+https://docs.kiln.tech/developers/rest-api,2026-11-07
+https://docs.kiln.tech/docs/evals-and-specs/code-judges,2026-11-06
+https://docs.kiln.tech/docs/prompts/prompt-generators,2026-11-06
+https://docs.kiln.tech/docs/collaboration/automatic-git-sync,2026-11-06
+https://docs.kiln.tech/developers/python-library-quickstart,2026-10-27
+https://docs.kiln.tech/docs/synthetic-data-generation/generating-synthetic-data,2026-10-22
+https://docs.kiln.tech/docs/synthetic-data-generation/synthetic-data-guides,2026-10-20
+https://docs.kiln.tech/docs/repairing-responses,2026-10-14

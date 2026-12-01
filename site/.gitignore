@@ -1,0 +1,5 @@
+# Build output and deps
+node_modules/
+dist/
+.astro/
+.starlight-links-validator/

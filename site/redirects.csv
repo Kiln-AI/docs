@@ -1,0 +1,190 @@
+old_path,new_path,status,source
+/,/,301,sitemap
+/docs/quickstart,/docs/quickstart/,301,sitemap
+/docs/models-and-ai-providers,/docs/models-and-ai-providers/,301,sitemap
+/docs/end-to-end-project-demo,/docs/end-to-end-project-demo/,301,sitemap
+/docs/optimizers,/docs/optimizers/,301,sitemap
+/docs/fine-tuning,/docs/fine-tuning/,301,sitemap
+/docs/fine-tuning/fine-tuning-guide,/docs/fine-tuning/fine-tuning-guide/,301,sitemap
+/docs/fine-tuning/guide-train-a-reasoning-model,/docs/fine-tuning/guide-train-a-reasoning-model/,301,sitemap
+/docs/fine-tuning/fine-tuning-for-tool-use,/docs/fine-tuning/fine-tuning-for-tool-use/,301,sitemap
+/docs/evals-and-specs,/docs/evals-and-specs/,301,sitemap
+/docs/evals-and-specs/evaluations,/docs/evals-and-specs/evaluations/,301,sitemap
+/docs/evals-and-specs/specifications,/docs/evals-and-specs/specifications/,301,sitemap
+/docs/evals-and-specs/judge-types,/docs/evals-and-specs/judge-types/,301,sitemap
+/docs/evals-and-specs/llm-judges,/docs/evals-and-specs/llm-judges/,301,sitemap
+/docs/evals-and-specs/code-judges,/docs/evals-and-specs/code-judges/,301,sitemap
+/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,sitemap
+/docs/evals-and-specs/evaluate-appropriate-tool-use,/docs/evals-and-specs/evaluate-appropriate-tool-use/,301,sitemap
+/docs/tools-and-mcp,/docs/tools-and-mcp/,301,sitemap
+/docs/tools-and-mcp/code-tools,/docs/tools-and-mcp/code-tools/,301,sitemap
+/docs/tools-and-mcp/connect-to-existing-agents,/docs/tools-and-mcp/connect-to-existing-agents/,301,sitemap
+/docs/prompts,/docs/prompts/,301,sitemap
+/docs/prompts/prompt-generators,/docs/prompts/prompt-generators/,301,sitemap
+/docs/documents-and-search-rag,/docs/documents-and-search-rag/,301,sitemap
+/docs/agents,/docs/agents/,301,sitemap
+/docs/skills,/docs/skills/,301,sitemap
+/docs/synthetic-data-generation,/docs/synthetic-data-generation/,301,sitemap
+/docs/synthetic-data-generation/synthetic-data-guides,/docs/synthetic-data-generation/synthetic-data-guides/,301,sitemap
+/docs/synthetic-data-generation/generating-synthetic-data,/docs/synthetic-data-generation/generating-synthetic-data/,301,sitemap
+/docs/input-templates-and-feature-engineering,/docs/input-templates-and-feature-engineering/,301,sitemap
+/docs/issues,/docs/issues/,301,sitemap
+/docs/reasoning-and-chain-of-thought,/docs/reasoning-and-chain-of-thought/,301,sitemap
+/docs/reviewing-and-rating,/docs/reviewing-and-rating/,301,sitemap
+/docs/collaboration,/docs/collaboration/,301,sitemap
+/docs/collaboration/automatic-git-sync,/docs/collaboration/automatic-git-sync/,301,sitemap
+/docs/organizing-datasets,/docs/organizing-datasets/,301,sitemap
+/docs/structured-data-json,/docs/structured-data-json/,301,sitemap
+/docs/keyboard-shortcuts,/docs/keyboard-shortcuts/,301,sitemap
+/docs/privacy,/docs/privacy/,301,sitemap
+/docs/repairing-responses,/docs/repairing-responses/,301,sitemap
+/docs/troubleshooting-and-logs,/docs/troubleshooting-and-logs/,301,sitemap
+/docs/productionizing-kiln,/docs/productionizing-kiln/,301,sitemap
+/docs/contact-us,/docs/contact-us/,301,sitemap
+/developers/python-library-quickstart,/developers/python-library-quickstart/,301,sitemap
+/developers/rest-api,/developers/rest-api/,301,sitemap
+/developers/kiln-datamodel,/developers/kiln-datamodel/,301,sitemap
+/docs,/docs/quickstart/,301,structural
+/docs/,/docs/quickstart/,301,structural
+/developers,/developers/python-library-quickstart/,301,structural
+/developers/,/developers/python-library-quickstart/,301,structural
+/sitemap.xml,/sitemap-index.xml,301,structural
+/docs/quickstart.md,/docs/quickstart.md,301,md-endpoint
+/docs/models-and-ai-providers.md,/docs/models-and-ai-providers.md,301,md-endpoint
+/docs/end-to-end-project-demo.md,/docs/end-to-end-project-demo.md,301,md-endpoint
+/docs/optimizers.md,/docs/optimizers.md,301,md-endpoint
+/docs/fine-tuning.md,/docs/fine-tuning.md,301,md-endpoint
+/docs/fine-tuning/fine-tuning-guide.md,/docs/fine-tuning/fine-tuning-guide.md,301,md-endpoint
+/docs/fine-tuning/guide-train-a-reasoning-model.md,/docs/fine-tuning/guide-train-a-reasoning-model.md,301,md-endpoint
+/docs/fine-tuning/fine-tuning-for-tool-use.md,/docs/fine-tuning/fine-tuning-for-tool-use.md,301,md-endpoint
+/docs/evals-and-specs.md,/docs/evals-and-specs.md,301,md-endpoint
+/docs/evals-and-specs/evaluations.md,/docs/evals-and-specs/evaluations.md,301,md-endpoint
+/docs/evals-and-specs/specifications.md,/docs/evals-and-specs/specifications.md,301,md-endpoint
+/docs/evals-and-specs/judge-types.md,/docs/evals-and-specs/judge-types.md,301,md-endpoint
+/docs/evals-and-specs/llm-judges.md,/docs/evals-and-specs/llm-judges.md,301,md-endpoint
+/docs/evals-and-specs/code-judges.md,/docs/evals-and-specs/code-judges.md,301,md-endpoint
+/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals.md,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals.md,301,md-endpoint
+/docs/evals-and-specs/evaluate-appropriate-tool-use.md,/docs/evals-and-specs/evaluate-appropriate-tool-use.md,301,md-endpoint
+/docs/tools-and-mcp.md,/docs/tools-and-mcp.md,301,md-endpoint
+/docs/tools-and-mcp/code-tools.md,/docs/tools-and-mcp/code-tools.md,301,md-endpoint
+/docs/tools-and-mcp/connect-to-existing-agents.md,/docs/tools-and-mcp/connect-to-existing-agents.md,301,md-endpoint
+/docs/prompts.md,/docs/prompts.md,301,md-endpoint
+/docs/prompts/prompt-generators.md,/docs/prompts/prompt-generators.md,301,md-endpoint
+/docs/documents-and-search-rag.md,/docs/documents-and-search-rag.md,301,md-endpoint
+/docs/agents.md,/docs/agents.md,301,md-endpoint
+/docs/skills.md,/docs/skills.md,301,md-endpoint
+/docs/synthetic-data-generation.md,/docs/synthetic-data-generation.md,301,md-endpoint
+/docs/synthetic-data-generation/synthetic-data-guides.md,/docs/synthetic-data-generation/synthetic-data-guides.md,301,md-endpoint
+/docs/synthetic-data-generation/generating-synthetic-data.md,/docs/synthetic-data-generation/generating-synthetic-data.md,301,md-endpoint
+/docs/input-templates-and-feature-engineering.md,/docs/input-templates-and-feature-engineering.md,301,md-endpoint
+/docs/issues.md,/docs/issues.md,301,md-endpoint
+/docs/reasoning-and-chain-of-thought.md,/docs/reasoning-and-chain-of-thought.md,301,md-endpoint
+/docs/reviewing-and-rating.md,/docs/reviewing-and-rating.md,301,md-endpoint
+/docs/collaboration.md,/docs/collaboration.md,301,md-endpoint
+/docs/collaboration/automatic-git-sync.md,/docs/collaboration/automatic-git-sync.md,301,md-endpoint
+/docs/organizing-datasets.md,/docs/organizing-datasets.md,301,md-endpoint
+/docs/structured-data-json.md,/docs/structured-data-json.md,301,md-endpoint
+/docs/keyboard-shortcuts.md,/docs/keyboard-shortcuts.md,301,md-endpoint
+/docs/privacy.md,/docs/privacy.md,301,md-endpoint
+/docs/repairing-responses.md,/docs/repairing-responses.md,301,md-endpoint
+/docs/troubleshooting-and-logs.md,/docs/troubleshooting-and-logs.md,301,md-endpoint
+/docs/productionizing-kiln.md,/docs/productionizing-kiln.md,301,md-endpoint
+/docs/contact-us.md,/docs/contact-us.md,301,md-endpoint
+/developers/python-library-quickstart.md,/developers/python-library-quickstart.md,301,md-endpoint
+/developers/rest-api.md,/developers/rest-api.md,301,md-endpoint
+/developers/kiln-datamodel.md,/developers/kiln-datamodel.md,301,md-endpoint
+/docs/fine-tuning-guide,/docs/fine-tuning/fine-tuning-guide/,301,alias
+/docs/fine-tuning-guide/,/docs/fine-tuning/fine-tuning-guide/,301,alias
+/docs/guide-train-a-reasoning-model,/docs/fine-tuning/guide-train-a-reasoning-model/,301,alias
+/docs/guide-train-a-reasoning-model/,/docs/fine-tuning/guide-train-a-reasoning-model/,301,alias
+/docs/evaluations,/docs/evals-and-specs/evaluations/,301,alias
+/docs/evaluations/,/docs/evals-and-specs/evaluations/,301,alias
+# manual rows below. Every row above is derived from ref/legacy_sitemap.xml,
+# which is a snapshot of what GitBook served before the pages below existed
+# and cannot be refreshed (no egress). These paths therefore live only in this
+# file: `--refresh-csv` preserves them and will not regenerate the rows they
+# replace.
+#
+# Two pages GitBook serves today that postdate the snapshot. Their slashless
+# GitBook URLs are real and indexable, so they need the same trailing-slash
+# rule the sitemap rows get, and their .md endpoints are listed so
+# verify_redirects.mjs proves both were built.
+/docs/tasks,/docs/tasks/,301,manual
+/docs/tasks.md,/docs/tasks.md,301,manual
+/docs/harness-tuner,/docs/harness-tuner/,301,manual
+/docs/harness-tuner.md,/docs/harness-tuner.md,301,manual
+#
+# docs/prompts/automatic-prompt-optimizer was deleted upstream and replaced by
+# the Harness Tuner page. GitBook redirects it today, via `.gitbook.yaml`:
+#
+#   redirects:
+#     docs/prompts/automatic-prompt-optimizer: docs/harness-tuner.md
+#
+# That is a live redirect, so it is ported here or the URL 404s after cutover.
+# These four rows displace the sitemap, alias-generated and md-endpoint rows
+# the generator used to emit for that page, all of which now point at a page
+# that no longer exists. The slashed variant is included because this site, on
+# `trailingSlash: 'always'`, used to serve it and now would not.
+/docs/prompts/automatic-prompt-optimizer,/docs/harness-tuner/,301,manual
+/docs/prompts/automatic-prompt-optimizer/,/docs/harness-tuner/,301,manual
+/docs/automatic-prompt-optimizer,/docs/harness-tuner/,301,manual
+/docs/automatic-prompt-optimizer/,/docs/harness-tuner/,301,manual
+/docs/prompts/automatic-prompt-optimizer.md,/docs/harness-tuner.md,301,manual
+#
+# docs/evals-and-specs/openenv exists only in GitBook. It is in the live
+# sitemap (lastmod 2026-11-23) and 404s on this site until added, but it was
+# authored in GitBook's editor and never synced: it appears in no branch of
+# this repo, and the converter cannot reach it. Its content was supplied by
+# hand, so these rows are `manual` for the same reason /docs/tasks is — the
+# snapshot in ref/legacy_sitemap.xml predates the page and cannot be
+# refreshed. Same shape as /docs/tasks: the slashless GitBook URL gets the
+# trailing-slash rule, and the .md endpoint is an identity row so
+# verify_redirects.mjs proves it was built.
+/docs/evals-and-specs/openenv,/docs/evals-and-specs/openenv/,301,manual
+/docs/evals-and-specs/openenv.md,/docs/evals-and-specs/openenv.md,301,manual
+# 2026-12-01: URLs GitBook served before a page moved. Found by mining origin/main's full git
+# history for renamed or deleted pages, then CONFIRMED against live GitBook (docs.kiln.app) with
+# probe_gitbook_redirects.sh: each answered a redirect to exactly this target. GitBook used 307;
+# these are 301 because the moves are permanent. History URLs that GitBook 404'd are not listed.
+/basics/collaboration,/docs/collaboration/,301,manual
+/basics/collaboration/,/docs/collaboration/,301,manual
+/basics/fine-tuning-guide,/docs/fine-tuning/fine-tuning-guide/,301,manual
+/basics/fine-tuning-guide/,/docs/fine-tuning/fine-tuning-guide/,301,manual
+/basics/models-and-ai-providers,/docs/models-and-ai-providers/,301,manual
+/basics/models-and-ai-providers/,/docs/models-and-ai-providers/,301,manual
+/basics/organizing-datasets,/docs/organizing-datasets/,301,manual
+/basics/organizing-datasets/,/docs/organizing-datasets/,301,manual
+/basics/privacy,/docs/privacy/,301,manual
+/basics/privacy/,/docs/privacy/,301,manual
+/basics/rest-api,/developers/rest-api/,301,manual
+/basics/rest-api/,/developers/rest-api/,301,manual
+/basics/reviewing-and-rating-data,/docs/reviewing-and-rating/,301,manual
+/basics/reviewing-and-rating-data/,/docs/reviewing-and-rating/,301,manual
+/basics/synthetic-data-generation,/docs/synthetic-data-generation/,301,manual
+/basics/synthetic-data-generation/,/docs/synthetic-data-generation/,301,manual
+/docs/documents-and-search-rag/evaluating-rag-with-q-and-a-data-gen,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,manual
+/docs/documents-and-search-rag/evaluating-rag-with-q-and-a-data-gen/,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,manual
+/docs/evaluations/evaluate-appropriate-tool-use,/docs/evals-and-specs/evaluate-appropriate-tool-use/,301,manual
+/docs/evaluations/evaluate-appropriate-tool-use/,/docs/evals-and-specs/evaluate-appropriate-tool-use/,301,manual
+/docs/evaluations/evaluate-rag-accuracy-q-and-a-evals,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,manual
+/docs/evaluations/evaluate-rag-accuracy-q-and-a-evals/,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,manual
+/docs/evaluations/evaluate-search-rag-with-q-and-a-data,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,manual
+/docs/evaluations/evaluate-search-rag-with-q-and-a-data/,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,manual
+/docs/evaluators,/docs/evals-and-specs/evaluations/,301,manual
+/docs/evaluators/,/docs/evals-and-specs/evaluations/,301,manual
+/docs/guide-train-your-own-reasoning-model,/docs/fine-tuning/guide-train-a-reasoning-model/,301,manual
+/docs/guide-train-your-own-reasoning-model/,/docs/fine-tuning/guide-train-a-reasoning-model/,301,manual
+/docs/kiln-datamodel,/developers/kiln-datamodel/,301,manual
+/docs/kiln-datamodel/,/developers/kiln-datamodel/,301,manual
+/docs/python-library-quickstart,/developers/python-library-quickstart/,301,manual
+/docs/python-library-quickstart/,/developers/python-library-quickstart/,301,manual
+/docs/reasoning-thinking-and-chain-of-thought,/docs/reasoning-and-chain-of-thought/,301,manual
+/docs/reasoning-thinking-and-chain-of-thought/,/docs/reasoning-and-chain-of-thought/,301,manual
+/docs/rest-api,/developers/rest-api/,301,manual
+/docs/rest-api/,/developers/rest-api/,301,manual
+/docs/tools-and-mcp/running-tools-as-tasks,/docs/tools-and-mcp/connect-to-existing-agents/,301,manual
+/docs/tools-and-mcp/running-tools-as-tasks/,/docs/tools-and-mcp/connect-to-existing-agents/,301,manual
+/getting-started/python-library-quickstart,/developers/python-library-quickstart/,301,manual
+/getting-started/python-library-quickstart/,/developers/python-library-quickstart/,301,manual
+/getting-started/quickstart,/docs/quickstart/,301,manual
+/getting-started/quickstart/,/docs/quickstart/,301,manual
