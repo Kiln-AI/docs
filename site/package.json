@@ -8,7 +8,6 @@
     "npm": ">=9.6.5"
   },
   "scripts": {
-    "og": "node scripts/build_og_image.mjs",
     "redirects": "python3 scripts/build_redirects.py",
     "redirects:check": "python3 scripts/build_redirects.py --check",
     "verify:redirects": "node scripts/verify_redirects.mjs --min-paths 185",

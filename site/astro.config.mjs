@@ -30,8 +30,8 @@ const SITE = 'https://docs.kiln.app';
 const CLOUDFLARE_ANALYTICS_TOKEN = process.env.CLOUDFLARE_ANALYTICS_TOKEN ?? '';
 
 // One static image for every page, per the architecture; no per-page
-// generation. Rebuild it with `npm run og`. Dimensions must match
-// scripts/build_og_image.mjs.
+// generation. public/og.png is Kiln's brand card, committed as-is. The
+// dimensions below must match the PNG if it is ever replaced.
 const OG_IMAGE = new URL('/og.png', SITE).href;
 const OG_IMAGE_WIDTH = '1200';
 const OG_IMAGE_HEIGHT = '630';
@@ -60,7 +60,7 @@ const head = [
   { tag: 'meta', attrs: { property: 'og:image', content: OG_IMAGE } },
   { tag: 'meta', attrs: { property: 'og:image:width', content: OG_IMAGE_WIDTH } },
   { tag: 'meta', attrs: { property: 'og:image:height', content: OG_IMAGE_HEIGHT } },
-  { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Kiln AI documentation' } },
+  { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Kiln AI: The AI workbench for teams' } },
   { tag: 'meta', attrs: { name: 'twitter:image', content: OG_IMAGE } },
   // The Kiln favicon set (public/). Starlight emits <link rel="icon"> for the
   // `favicon` option below; the sized PNGs, touch icon and manifest are extra.
