@@ -16,7 +16,7 @@ description: "Download our app for MacOS, Windows or Linux"
 
 MacOS and Windows: download the [latest release](https://github.com/Kiln-AI/Kiln/releases/latest). Be sure to download the correct version (Windows, Mac for Apple Silicon, Mac for Intel).
 
-[![Download button](https://github.com/user-attachments/assets/a5d51b8b-b30a-4a16-a902-ab6ef1d58dc0)](https://github.com/Kiln-AI/Kiln/releases/latest)
+<a href="https://github.com/Kiln-AI/Kiln/releases/latest"><img src="https://github.com/user-attachments/assets/a5d51b8b-b30a-4a16-a902-ab6ef1d58dc0" alt="Download button" width="200"></a>
 
 Next, install the app:
 
