@@ -43,19 +43,15 @@ procedure.
 
 ## Where this stands
 
-Phases 2-7 are done. **Three checkboxes are open, and none of them is open
-because the work was forgotten.** Each is blocked on something this environment
-cannot provide, and each has a different closing condition:
+**Complete.** Phases 2-9 are done. The site is live on Cloudflare Workers at
+`docs.kiln.app`, redirects were verified against production, the sitemap is
+submitted to Search Console, GitBook is decommissioned, and the converter is
+deleted. The one ongoing item is the 404 watch in `site/README.md` > "Watching
+for 404s", which is monitoring rather than a phase.
 
-| Phase | Why it is open | What closes it |
-| --- | --- | --- |
-| **1. Capture the baseline** | Needs real Chrome and public internet; egress to `docs.kiln.tech` is blocked here. Never performed. | Nothing, now. It had to happen while GitBook was live and before phase 7 needed it, and neither is still true. Phase 7 was completed against a mechanical sweep instead — see `phase_plans/phase_7.md`. **It expires entirely at cutover step 8**; the parts still worth capturing are collected as group 1 of the pre-cutover checklist in `site/README.md`. |
-| **8. Cutover** | Every action needs credentials on an account nobody in this session holds — Cloudflare, the `kiln.app` DNS zone, Search Console, GitBook billing — and each is irreversible. Deliberately not attempted; see `phase_plans/phase_8.md`. | A human following the cutover runbook in `site/README.md`. The phase's deliverable is that runbook, and it is finished. |
-| **9. Reconcile, then remove the transformer** | Reconciliation is **done and proven** as of `origin/main` `2e4a884`; it has now run twice (see `phase_plans/phase_9.md`). The deletion half is deliberately deferred, because phase 8 has not run and GitBook is still editable. | Cutover step 8. Once GitBook is decommissioned, delete `site/scripts/gitbook_to_starlight.py` and `site/scripts/test_gitbook_to_starlight.py`. Step 8 and the `Still to do` list in `site/README.md` both say so, so it is not reachable only from here. |
-
-Read together: **the project is complete up to the point where it needs
-credentials.** What is left is one human-operated cutover, plus a two-file
-deletion that the cutover's own final step triggers.
+Phase 1 stays unticked on purpose: it was never performed, and it expired when
+GitBook was decommissioned. Phase 7 was completed against a mechanical sweep and
+a visual QA pass instead — see `phase_plans/phase_7.md`.
 
 ## Phases
 
@@ -111,26 +107,32 @@ deletion that the cutover's own final step triggers.
   flag rather than reviewing all 45 by eye. Interactive polish of sidebar,
   header, and other chrome lands here.
 
-- [ ] **Phase 8: Cutover.** Point `docs.kiln.app` at the Cloudflare Worker. Verify
+- [x] **Phase 8: Cutover.** Point `docs.kiln.app` at the Cloudflare Worker. Verify
   redirects against production. Submit the new sitemap to Search Console and
   watch for 404 spikes. Keep GitBook running until the new site is confirmed
   good, then decommission it and cancel the subscription.
 
-  **Deliberately unperformed.** Every action here needs credentials nobody in
-  this session holds, and each is irreversible; egress to `docs.kiln.tech` is
+  **Done, by a human following the runbook in `site/README.md`:** production
+  deploy on the Worker's custom domain, `verify:redirects` and the sitemap
+  check passing against production, the sitemap submitted, GitBook
+  decommissioned. The 404 watch continues. *Original note:* every action here
+  needs credentials nobody in this session holds, and each is irreversible; egress to `docs.kiln.tech` is
   blocked besides. The phase instead produced the cutover runbook in
   `site/README.md` and verified locally everything that could be verified
   locally. A human runs it from there. The checkbox stays unticked until
   someone does. See `phase_plans/phase_8.md`.
 
-- [ ] **Phase 9: Reconcile late content, then remove the transformer.** Diff
+- [x] **Phase 9: Reconcile late content, then remove the transformer.** Diff
   `origin/main` against the freeze commit `1dde281` for anything that landed
   after the freeze. Convert those pages with `--out` into a scratch directory
   and copy them in individually — never a destructive full re-run. Once
   reconciled, delete `gitbook_to_starlight.py`, the `npm run convert` wiring,
   and the remaining migration scripts.
 
-  **Half done, deliberately.** *Reconciliation is complete:* nothing landed on
+  **Done.** The transformer and its tests were deleted once GitBook was
+  decommissioned (cutover step 8); there was no `npm run convert` wiring left to
+  remove, and the redirect tooling stays because the redirect map is permanent.
+  *Earlier note, from when it was half done:* *Reconciliation is complete:* nothing landed on
   `origin/main` after the freeze that is not already here. Main was merged into
   this branch at `3e16f5a` before phase 3 converted, so PR #15's 8 files went
   through the audited transformer in the ordinary full conversion; `origin/main`

@@ -36,7 +36,7 @@ npm run serve     # build + preview in one step
 | --- | --- |
 | `src/content/docs/**` | Every page. Directory structure is the URL structure. |
 | `src/content/docs/index.mdx` | The landing page — an MDX page on the normal `doc` template (so it has the sidebar): a hero, then six `IconLinkCard`s in a grid. |
-| `src/content/docs/docs/fine-tuning/index.mdx`, `src/content/docs/docs/optimizers.mdx` | The two content pages that are MDX rather than markdown, because they render card grids with a component. See [Card grids](#card-grids) — and read [The GitBook converter](#the-gitbook-converter) before reconciling either of them. |
+| `src/content/docs/docs/fine-tuning/index.mdx`, `src/content/docs/docs/optimizers.mdx` | The two content pages that are MDX rather than markdown, because they render card grids with a component. See [Card grids](#card-grids). |
 | `src/assets/**` | Images. Referenced from pages with relative markdown links, which is what puts them through Astro's image pipeline. |
 | `public/assets/**` | Videos, and the handful of images referenced from raw HTML. Served verbatim. |
 | `sidebar.json` | The sidebar, read by `astro.config.mjs`. |
@@ -172,9 +172,9 @@ example above is from `src/content/docs/docs/fine-tuning/index.mdx`.
 Passing the import rather than a filename is the point: the covers then take
 the same optimized path through `astro:assets` that a markdown image takes,
 which is why they live in `src/assets/` like everything else. **Using a
-component means the page has to be `.mdx`** — which has consequences for the
-converter, so read [The GitBook converter](#the-gitbook-converter) before
-reconciling either page.
+component means the page has to be `.mdx`**: keep the file `.mdx` and its
+`import`/`<CardGrid>` block when editing either page. `npm run qa` fails on a
+GitBook card table (`data-view="cards"`) if one ever comes back.
 
 ### Videos
 
@@ -302,8 +302,8 @@ The blob and the endpoint therefore carry the same **body text** — identical
 `absolutizePageBody` output, plus a trailing newline on the endpoint that the
 blob does not have, so the two files differ by that one byte. Their
 frontmatter differs by more: `src/lib/frontmatter.mjs` quotes every scalar
-(`title: "Evaluate RAG Accuracy: Q&A Evals"`), matching what
-`gitbook_to_starlight.py` writes into the content files, while the theme
+(`title: "Evaluate RAG Accuracy: Q&A Evals"`), matching the content files'
+own frontmatter, while the theme
 interpolates the title raw. Two of the 47 titles and descriptions contain YAML
 metacharacters, so the theme's blob is not parseable frontmatter for those
 pages. That is the theme's to fix; the endpoints are correct.
@@ -338,16 +338,15 @@ site → pick `docs.kiln.app` with automatic setup). Injected analytics report t
 `docs.kiln.app/cdn-cgi/rum`, and `workers.dev` preview URLs are not in the zone,
 so preview traffic is not counted.
 
-**Verify it after cutover.** Cloudflare documents automatic setup only for
-"proxied" zone hostnames and says nothing either way about a Worker's static
-assets. It is skipped if a response carries `Cache-Control: no-transform` (this
-site sets none). Check with:
+**Verified after cutover: it works.** In a browser, the Network panel shows
+`beacon.min.js` loading from `static.cloudflareinsights.com` and a `POST` to
+`/cdn-cgi/rum`. Check it that way. A plain
+`curl -s https://docs.kiln.app/ | grep cloudflareinsights` finds nothing even
+while injection is working, so curl is not a valid test here: Cloudflare does
+not inject into every client's response. Injection is skipped if a response
+carries `Cache-Control: no-transform`; this site sets none.
 
-```sh
-curl -s https://docs.kiln.app/ | grep -c cloudflareinsights   # want: 1 or more
-```
-
-**Fallback, only if that prints 0:** the repo can embed the beacon itself.
+**Fallback, only if the browser shows no beacon:** the repo can embed it itself.
 `CLOUDFLARE_ANALYTICS_TOKEN` is unset, so today nothing is emitted. Never use
 both routes at once — Cloudflare allows one beacon per page. To use the
 fallback:
@@ -653,195 +652,16 @@ this records the choice rather than changing it, and gives the redirect targets
 something stable to point at. GitBook served the same paths without a trailing
 slash, which is what the 44 `sitemap` rules redirect.
 
-## The GitBook converter
+## History: the GitBook converter
 
-`scripts/gitbook_to_starlight.py` is the one-shot tool that produced this
-content out of the GitBook tree. **It is not part of the build.** `npm run dev`
-and `npm run build` are plain Astro commands, and there is no `npm run convert`
-— the only supported way to run this script is `--out`, by hand, from a
-worktree, as below.
+The content in `src/content/docs` was produced from the GitBook tree by a
+one-shot converter, `scripts/gitbook_to_starlight.py`, and reconciled against
+later GitBook edits until GitBook was decommissioned. Both it and its tests
+were then deleted: the pages here are now the source of truth, edited by hand,
+and nothing in the build depended on the script. To read it, check it out of
+history: `git show d6d5974:site/scripts/gitbook_to_starlight.py`.
 
-**Reconciliation is current as of `origin/main` `2e4a884`.** It has happened
-twice. The content freeze was `1dde281`, and the GitBook pages that landed
-after it — the evals/judges edits from PR #15 — came across in the ordinary
-phase 3 conversion, because `origin/main` was merged into this branch at
-`3e16f5a` before that conversion ran. Then `main` moved again, by 15 commits
-(PRs #17-#19: the v1.2.0 docs, the Harness Tuner replacing the Automatic
-Prompt Optimizer, and the `kiln.tech` → `kiln.app` marketing-link move), and
-those were brought across by the procedure below: a worktree at `origin/main`,
-this script copied in, `--out` to a scratch directory, and a second `--out` run
-against the merge-base `722d4cd` so that the base-to-main delta could be
-3-way merged onto the hand-edited pages instead of overwriting them. Diffing
-the converter's output straight against `src/content/docs` does **not** isolate
-what `main` changed, because 26 of the pages carry phase 5/7 hand edits as
-well; converting both ends and diffing those is what separates the two.
-
-As of `2e4a884` there is no late page waiting to be copied in. If `main` has
-not moved since, do not go looking for one.
-
-The script is kept for one reason: **GitBook is still live.** The cutover has
-not happened, so someone can still edit GitBook, and such an edit would arrive
-on `main` as a new `GITBOOK-nnn` commit that this tool is the only way to
-convert. Once the cutover completes and GitBook is decommissioned, this script
-and `scripts/test_gitbook_to_starlight.py` should be deleted — nothing else in
-the repo depends on them.
-
-Until then, leave it where it is. The procedure below depends on the *current*
-copy being reachable at `HEAD`; the copy inside the commit that procedure tells
-you to check out is an older, wrong-output version, so a deleted script here
-turns a signposted procedure into a silent failure.
-
-**Its inputs are not in this checkout.** `.gitbook/`, `docs/`, `developers/`
-and `SUMMARY.md` were deleted once their content moved here, so a run has to
-restore them first. Use a worktree, not `git checkout … -- <paths>`, so the
-restored tree cannot be committed back by accident:
-
-From `site/`, where the rest of this README leaves you. Use a scratch
-directory, never `~` and never a path inside the repo:
-
-```sh
-scratch=$(mktemp -d)
-
-# `origin/main` carries the current GitBook tree. Fetch first: an older commit
-# carries an older tree, and converting that silently reverts upstream edits.
-git fetch origin
-git worktree add "$scratch/main" origin/main
-# origin/main has no site/ directory at all - it is this branch's addition -
-# so the directory the script expects to live in has to be made.
-mkdir -p "$scratch/main/site/scripts"
-# today's converter, not the one the worktree checked out
-cp scripts/gitbook_to_starlight.py "$scratch/main/site/scripts/"
-(cd "$scratch/main/site" && python3 scripts/gitbook_to_starlight.py --out "$scratch/out")
-
-# And the same again at the merge-base, so main's changes can be told apart
-# from our hand edits. See below.
-git worktree add "$scratch/base" "$(git merge-base HEAD origin/main)"
-mkdir -p "$scratch/base/site/scripts"
-cp scripts/gitbook_to_starlight.py "$scratch/base/site/scripts/"
-(cd "$scratch/base/site" && python3 scripts/gitbook_to_starlight.py --out "$scratch/outbase")
-```
-
-**Do not skip the `cp`.** The worktree is checked out at a commit that predates
-this script, so the copy inside it is the older converter — it writes
-`<img src="/assets/NAME">` for images that now live in `src/assets/`, which is
-a 404 nothing validates, and it skips the image optimizer. The script cannot be
-run in place from this checkout either: it finds the repo from its own path, so
-it would look right back here and fail again.
-
-**Convert both ends, not just `main`.** `diff -r "$scratch/out" src/content/docs`
-is *not* the list of what upstream changed: 26 of these pages carry phase 5/7
-hand edits, so they differ from any conversion whether upstream touched them or
-not. `diff -r "$scratch/outbase" "$scratch/out"` is the upstream change, in
-converted form and nothing else. Apply it to the committed pages with a 3-way
-merge rather than by copying —
-
-```sh
-git merge-file "src/content/docs/$page" "$scratch/outbase/$page" "$scratch/out/$page"
-```
-
-— which takes upstream's edit and keeps ours, and leaves conflict markers on
-the lines where the two touch. Expect a conflict wherever upstream edited a
-line next to a phase 7 link repair; resolve those by hand, keeping the repaired
-target unless upstream has repaired it too.
-
-`sidebar.json` is not written by `--out`, and should be regenerated rather than
-hand-edited: call the converter's own `build_sidebar()` on the worktree's
-`SUMMARY.md`. Run it against the merge-base's `SUMMARY.md` first — it must
-reproduce the committed `sidebar.json` byte for byte (bar its missing trailing
-newline), which is how you know you are generating and not approximating.
-
-Three things no conversion produces, so check them by hand after: the landing
-page `src/content/docs/index.mdx`, which links pages by hand; `redirects.csv`,
-where a deleted page leaves generated rows pointing at a 404; and
-`.gitbook.yaml`, where a GitBook-side redirect has to be ported into
-`redirects.csv` or the URL 404s at cutover.
-
-The script prints a short form of this procedure if you forget it.
-
-Remove the worktrees when you are done, so `.git/worktrees` does not collect
-them: `git worktree remove "$scratch/main" "$scratch/base"`.
-
-`--out` writes the converted pages to a scratch directory and nothing else — no
-assets, no `sidebar.json`, no deletions — so pages can be copied in one at a
-time. Because it copies no assets, it finishes by printing every asset its
-pages reference and the `src/assets`/`public/assets` name to copy it to; bring
-those across by hand from the worktree.
-
-**Two pages are the exception and must not be copied over** — `fine-tuning/index.mdx`
-and `optimizers.mdx`. See
-[Two pages are `.mdx`: merge, never copy over](#two-pages-are-mdx-merge-never-copy-over)
-below, *before* you copy anything in.
-
-Its default run rebuilds `src/content/docs/` from scratch, which would delete
-hand-maintained content, so it refuses to start once that directory is
-committed to git. `--out` is the only mode to use.
-
-| Flag | Effect |
-| --- | --- |
-| `--out DIR` | Write converted pages to `DIR` and nothing else. `--out=DIR` works too. `DIR` must be outside the repo and must not already hold markdown; see below. |
-| `--list` | Print the source pages that would be converted; write nothing. |
-| `--anchors` | List every link pointing at an anchor no heading provides. Without it they are summarised in one line. |
-
-An argument the script does not recognise is an error, not a default run — and
-so is an empty `--out`, which is what an unset shell variable looks like.
-
-`--out`'s target is validated at parse time, because the flag exists to make
-conversion safe and a bad target makes it the opposite. It is refused when it
-
-- **is inside the repo** (`--out .`, `--out $PWD`, `--out src/content/docs`).
-  The converter reads the repo for source markdown, so it would overwrite its
-  own input;
-- **contains the repo** — `/`, or any parent of the checkout;
-- **already holds markdown this converter did not write**, which would be
-  clobbered. The walk follows symlinks, so a symlinked subdirectory counts. A
-  directory it wrote before carries a `.gitbook-to-starlight-out` stamp, so
-  re-running into the same scratch directory is fine;
-- **exists and is not a directory**, including a symlink that does not point at
-  one.
-
-Beyond that, each page is re-checked at the moment it is written: if the path
-resolves outside the target — through a symlinked subdirectory, say — the run
-stops rather than writing. Target validation happens once, but the writes happen
-later, and that gap is where `--out` has gone wrong before. Pages are written to
-a sibling temp file and moved into place with `os.replace`, so a destination
-that is a hardlink to a source file keeps its own inode rather than being
-truncated, and a page appears whole or not at all.
-
-What is *not* checked is whether the target holds unrelated non-markdown
-content, so `--out ~` will happily scatter 48 pages across a home directory
-that does not contain the checkout. Use a fresh directory outside the checkout —
-`mktemp -d` is the obvious choice.
-
-### Two pages are `.mdx`: merge, never copy over
-
-**`src/content/docs/docs/fine-tuning/index.mdx` and
-`src/content/docs/docs/optimizers.mdx` are the exception to "copy the page in".**
-
-Both carried GitBook's `<table data-view="cards">` widget, which Starlight
-renders as an ordinary four-column table with a `Cover image` header and raw
-filenames (`tuning2.png`) as the link text. They now use a component instead —
-see [Card grids](#card-grids) — and a component means the page must be MDX.
-
-The converter knows nothing about that. It writes `.md`, one file per page, so
-for these two its output is a *different file* from the one in the tree:
-
-- Copying `index.md` in beside `index.mdx` gives Astro **two pages for one
-  URL**, and the build fails on the collision.
-- Deleting the `.mdx` to resolve that collision **restores the card table** —
-  the exact defect the migration removed, and it comes back looking like
-  ordinary converter output, so nothing flags it. The link validator is happy;
-  the table is a valid table.
-
-So: **diff the converter's `.md` against the `.mdx` and merge the prose changes
-into the MDX by hand.** The frontmatter and the body text transfer normally;
-the card table in the converted output is the part that has already been
-replaced and must be dropped. Keep the file `.mdx`, and keep its
-`import`/`<CardGrid>` block.
-
-`npm run qa` is the backstop if this goes wrong anyway: its
-`gitbook-card-table` check fails on `data-view="cards"` in any content file.
-
-### Tests
+## Tests
 
 ```sh
 npm test
@@ -850,15 +670,13 @@ npm test
 `npm test` runs both suites, neither of which needs anything beyond the
 standard library:
 
-- `scripts/test_gitbook_to_starlight.py` and `scripts/test_build_redirects.py`
-  (stdlib `unittest`) — `npm run test:py`
+- `scripts/test_build_redirects.py` (stdlib `unittest`) — `npm run test:py`
 - `scripts/verify_redirects.test.mjs`, `scripts/markdown_assets.test.mjs`,
-  `scripts/frontmatter.test.mjs`, `scripts/stale_anchors.test.mjs` and
-  `scripts/qa_pages.test.mjs` (`node:test`) — `npm run test:js`
+  `scripts/frontmatter.test.mjs`, `scripts/stale_anchors.test.mjs`,
+  `scripts/qa_pages.test.mjs` and `scripts/rehype_inline_images.test.mjs`
+  (`node:test`) — `npm run test:js`
 
 They cover the parts that are easy to get subtly wrong and hard to eyeball: for
-the converter, the github-slugger port, anchor remapping, link and asset
-rewriting, figure conversion, asset naming and YAML frontmatter scalars; for
 the redirects, chain flattening, duplicate detection, the alias pattern, and
 the sitemap's whitespace-wrapped `<loc>` values; for the machine-readable
 output, every asset-reference shape the corpus uses, the idempotence the route
@@ -1047,13 +865,11 @@ answer — see [Verifying a deployment](#verifying-a-deployment).
 
 ## Still to do
 
-**Some of this expires.** Everything that needs an answer from the live
-GitBook site — the alias probe, the Search Console export, the `.md` URL
-spelling, the page baseline — is impossible the moment that space is
-decommissioned. Those items are collected as
-[group 1 of the pre-cutover checklist](#group-1--while-gitbook-is-still-live),
-and they are the reason the checklist comes before the cutover procedure rather
-than alongside it.
+GitBook is decommissioned, so everything that needed an answer from the live
+site is now either settled (the alias probe, the Search Console export, the
+`.md` URL spelling — see
+[group 1 of the pre-cutover checklist](#group-1--while-gitbook-is-still-live))
+or permanently unanswerable (the page baseline, below).
 
 - **The redirect inventory has no crawl behind it.** It is built from
   GitBook's sitemap, the alias and history probes, and the Search Console
@@ -1063,24 +879,6 @@ than alongside it.
 - **No WYSIWYG editor.** Starlight pairs with git-backed CMSes such as
   [Keystatic](https://keystatic.com/) or [TinaCMS](https://tina.io/); neither
   is wired up.
-- **Analytics is unverified.** The plan is Cloudflare's automatic injection,
-  which can only be checked once `docs.kiln.app` serves this site — see
-  [Analytics](#analytics).
-- **Production has not served this site yet.** A Workers preview has —
-  `_redirects`, the `.md` endpoints and the trailing-slash statuses were
-  observed there — but the `docs.kiln.app` custom domain is attached only at
-  cutover. See
-  [Deploying to Cloudflare Workers](#deploying-to-cloudflare-workers).
-- **The GitBook converter is still here, and is meant to be deleted.**
-  Reconciliation is up to date as of `origin/main` `2e4a884` — no GitBook page
-  is outstanding — but `scripts/gitbook_to_starlight.py` and
-  `scripts/test_gitbook_to_starlight.py` are kept deliberately, because GitBook
-  is still live and an edit made there before decommissioning would need them.
-  It has already happened once: 15 commits landed on `main` after the first
-  reconciliation declared there would be no more, and this tool is what brought
-  them across. **Deleting them is the last step of
-  the project**, and it is gated on step 8 of the cutover, not on anything
-  here — see [The GitBook converter](#the-gitbook-converter).
 - **The live-site baseline was never captured.** Egress to the live docs site
   is blocked from this environment — `docs.kiln.app` now, `docs.kiln.tech` when
   phase 1 tried — so no page has been diffed — in text or in a
@@ -1722,13 +1520,9 @@ from step 4 on, see [If it goes wrong](#if-it-goes-wrong-rolling-back).
    [Watching for 404s](#watching-for-404s) for what "quiet" means. Only then
    decommission the space and cancel the subscription.
 
-   **Once you have, delete the converter.** `scripts/gitbook_to_starlight.py`
-   and `scripts/test_gitbook_to_starlight.py` are still in the repo only
-   because GitBook was still editable; this step is the moment that stops being
-   true, and nothing else in the repo depends on them. See
-   [The GitBook converter](#the-gitbook-converter). It is the last piece of
-   migration machinery left, and this is the step that is supposed to remove
-   it — if it is skipped here, it will not come up again.
+   **Then delete the converter.** Done: GitBook was decommissioned and
+   `scripts/gitbook_to_starlight.py` and its tests were removed. See
+   [History: the GitBook converter](#history-the-gitbook-converter).
 
    **This is the irreversible step in the whole project.** It ends the rollback
    option, and it destroys every group 1 answer. Nothing else here is worth

@@ -9,7 +9,8 @@ import starlightLinksValidator from 'starlight-links-validator';
 import rehypeInlineImages from './scripts/rehype_inline_images.mjs';
 import {
   markdownContentType,
-  monoFontFallback,
+  pagefindIgnoreMarkdownActions,
+  themeFonts,
   optimizedImagesOnly,
   staleAnchorsStillStale,
 } from './scripts/build_integrations.mjs';
@@ -90,6 +91,7 @@ export default defineConfig({
     // line; see the plugin for which images count.
     rehypePlugins: [rehypeInlineImages],
   },
+  vite: { plugins: [pagefindIgnoreMarkdownActions()] },
   site: SITE,
   // Set explicitly rather than inherited from Astro's defaults: the canonical
   // URL form is what `redirects.csv` targets and what Starlight stamps into
@@ -157,8 +159,8 @@ export default defineConfig({
             { label: 'Download', link: 'https://kiln.app/download' },
           ],
         }),
-        // After the theme, whose font entry it edits.
-        monoFontFallback(),
+        // After the theme, whose font entries it edits.
+        themeFonts(),
         // Replaces the llms.txt GitBook generated for us. Emits /llms.txt (an
         // index), /llms-full.txt and /llms-small.txt.
         starlightLlmsTxt({

@@ -249,43 +249,83 @@ export const MONO_FALLBACKS = [
 	'monospace',
 ];
 
+/** Geist Sans weights the theme's CSS asks for. */
+export const SANS_WEIGHTS = ['400', '500', '600', '700'];
+
 /**
- * Starlight plugin: give the theme's Geist Mono a monospace fallback.
+ * Starlight plugin: fix the theme's two font registrations.
  *
- * starlight-theme-black registers Geist Mono through Astro's font API without
- * `fallbacks`, and Astro's default there is `sans-serif`. The code font stack
- * comes out as `"Geist Mono-<hash>", sans-serif, ui-monospace, …`, and a
- * generic family always matches, so whenever Geist Mono is not loaded yet (or
- * at all) code renders proportional, and ASCII trees and aligned comments
- * break. The family name carries a build hash, so CSS cannot restate the stack;
- * the fallback has to be set on the font entry itself.
+ * starlight-theme-black registers Geist Sans and Geist Mono through Astro's
+ * font API with neither `weights` nor `fallbacks`, and Astro's defaults are
+ * `["400"]` and `["sans-serif"]`:
+ *
+ * - **Weights.** Only the 400 face is downloaded, so every 600/700 the theme,
+ *   Starlight and Pagefind ask for (headings, search titles, the search input)
+ *   is faux bold the browser synthesizes by smearing 400, which looks clipped.
+ *   Request the real faces.
+ * - **Mono fallback.** The code stack came out `"Geist Mono-<hash>",
+ *   sans-serif, ui-monospace, …`, and a generic family always matches, so
+ *   whenever Geist Mono is not loaded code renders proportional. The family
+ *   name carries a build hash, so CSS cannot restate the stack; it has to be
+ *   set on the font entry.
  *
  * Must be listed after starlightThemeBlack. The theme adds its font entries
- * from an Astro integration it registers during Starlight's setup, and that
- * runs after any integration in astro.config.mjs, so this registers its own
+ * from an Astro integration it registers during Starlight's setup, which runs
+ * after any integration in astro.config.mjs, so this registers its own
  * integration the same way to run after the theme's.
  */
-export function monoFontFallback({ cssVariable = '--font-geist-mono', fallbacks = MONO_FALLBACKS } = {}) {
+export function themeFonts({ sansWeights = SANS_WEIGHTS, monoFallbacks = MONO_FALLBACKS } = {}) {
 	return {
-		name: 'kiln-mono-font-fallback',
+		name: 'kiln-theme-fonts',
 		hooks: {
 			'config:setup'({ addIntegration }) {
 				addIntegration({
-					name: 'kiln-mono-font-fallback',
+					name: 'kiln-theme-fonts',
 					hooks: {
 						'astro:config:setup'({ config }) {
-							const font = (config.fonts ?? []).find((f) => f.cssVariable === cssVariable);
-							if (!font) {
-								throw new Error(
-									`monoFontFallback: no font registered as ${cssVariable}. ` +
-										'The theme may have renamed it; update the cssVariable here.',
-								);
-							}
-							font.fallbacks = fallbacks;
+							const font = (cssVariable) => {
+								const found = (config.fonts ?? []).find((f) => f.cssVariable === cssVariable);
+								if (!found) {
+									throw new Error(
+										`themeFonts: no font registered as ${cssVariable}. ` +
+											'The theme may have renamed it; update the cssVariable here.',
+									);
+								}
+								return found;
+							};
+							font('--font-geist').weights = sansWeights;
+							font('--font-geist-mono').fallbacks = monoFallbacks;
 						},
 					},
 				});
 			},
+		},
+	};
+}
+
+/**
+ * Vite plugin: keep the theme's "Copy page / Open in ChatGPT…" menu out of the
+ * search index. It renders inside the indexed page body, so its button text
+ * was the excerpt of every page's top search hit. Starlight builds the index
+ * through Pagefind's Node API, which reads no config file, so the menu is
+ * marked `data-pagefind-ignore` in the theme's component source at build time.
+ * Fails the build if the markup moves, rather than silently indexing it again.
+ */
+export function pagefindIgnoreMarkdownActions() {
+	// Matched in Astro's compiled output, where the class carries a scope class
+	// (`markdown-actions astro-4eogccng`).
+	const opening = /<div class="markdown-actions(?: astro-[\w-]+)?"/;
+	return {
+		name: 'kiln-pagefind-ignore-markdown-actions',
+		transform(code, id) {
+			if (!id.includes('starlight-theme-black') || !id.endsWith('MarkdownActions.astro')) return null;
+			if (!opening.test(code)) {
+				throw new Error(
+					`pagefindIgnoreMarkdownActions: the markdown-actions wrapper was not found in ${id}. ` +
+						'The theme changed its markup; update the pattern so the menu stays out of search.',
+				);
+			}
+			return code.replace(opening, (tag) => `${tag} data-pagefind-ignore`);
 		},
 	};
 }
