@@ -44,38 +44,6 @@ old_path,new_path,status,source
 /developers/python-library-quickstart,/developers/python-library-quickstart/,301,sitemap
 /developers/rest-api,/developers/rest-api/,301,sitemap
 /developers/kiln-datamodel,/developers/kiln-datamodel/,301,sitemap
-/docs/fine-tuning-guide,/docs/fine-tuning/fine-tuning-guide/,301,alias-generated
-/docs/fine-tuning-guide/,/docs/fine-tuning/fine-tuning-guide/,301,alias-generated
-/docs/guide-train-a-reasoning-model,/docs/fine-tuning/guide-train-a-reasoning-model/,301,alias-generated
-/docs/guide-train-a-reasoning-model/,/docs/fine-tuning/guide-train-a-reasoning-model/,301,alias-generated
-/docs/fine-tuning-for-tool-use,/docs/fine-tuning/fine-tuning-for-tool-use/,301,alias-generated
-/docs/fine-tuning-for-tool-use/,/docs/fine-tuning/fine-tuning-for-tool-use/,301,alias-generated
-/docs/evaluations,/docs/evals-and-specs/evaluations/,301,alias-generated
-/docs/evaluations/,/docs/evals-and-specs/evaluations/,301,alias-generated
-/docs/specifications,/docs/evals-and-specs/specifications/,301,alias-generated
-/docs/specifications/,/docs/evals-and-specs/specifications/,301,alias-generated
-/docs/judge-types,/docs/evals-and-specs/judge-types/,301,alias-generated
-/docs/judge-types/,/docs/evals-and-specs/judge-types/,301,alias-generated
-/docs/llm-judges,/docs/evals-and-specs/llm-judges/,301,alias-generated
-/docs/llm-judges/,/docs/evals-and-specs/llm-judges/,301,alias-generated
-/docs/code-judges,/docs/evals-and-specs/code-judges/,301,alias-generated
-/docs/code-judges/,/docs/evals-and-specs/code-judges/,301,alias-generated
-/docs/evaluate-rag-accuracy-q-and-a-evals,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,alias-generated
-/docs/evaluate-rag-accuracy-q-and-a-evals/,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,alias-generated
-/docs/evaluate-appropriate-tool-use,/docs/evals-and-specs/evaluate-appropriate-tool-use/,301,alias-generated
-/docs/evaluate-appropriate-tool-use/,/docs/evals-and-specs/evaluate-appropriate-tool-use/,301,alias-generated
-/docs/code-tools,/docs/tools-and-mcp/code-tools/,301,alias-generated
-/docs/code-tools/,/docs/tools-and-mcp/code-tools/,301,alias-generated
-/docs/connect-to-existing-agents,/docs/tools-and-mcp/connect-to-existing-agents/,301,alias-generated
-/docs/connect-to-existing-agents/,/docs/tools-and-mcp/connect-to-existing-agents/,301,alias-generated
-/docs/prompt-generators,/docs/prompts/prompt-generators/,301,alias-generated
-/docs/prompt-generators/,/docs/prompts/prompt-generators/,301,alias-generated
-/docs/synthetic-data-guides,/docs/synthetic-data-generation/synthetic-data-guides/,301,alias-generated
-/docs/synthetic-data-guides/,/docs/synthetic-data-generation/synthetic-data-guides/,301,alias-generated
-/docs/generating-synthetic-data,/docs/synthetic-data-generation/generating-synthetic-data/,301,alias-generated
-/docs/generating-synthetic-data/,/docs/synthetic-data-generation/generating-synthetic-data/,301,alias-generated
-/docs/automatic-git-sync,/docs/collaboration/automatic-git-sync/,301,alias-generated
-/docs/automatic-git-sync/,/docs/collaboration/automatic-git-sync/,301,alias-generated
 /docs,/docs/quickstart/,301,structural
 /docs/,/docs/quickstart/,301,structural
 /developers,/developers/python-library-quickstart/,301,structural
@@ -125,6 +93,12 @@ old_path,new_path,status,source
 /developers/python-library-quickstart.md,/developers/python-library-quickstart.md,301,md-endpoint
 /developers/rest-api.md,/developers/rest-api.md,301,md-endpoint
 /developers/kiln-datamodel.md,/developers/kiln-datamodel.md,301,md-endpoint
+/docs/fine-tuning-guide,/docs/fine-tuning/fine-tuning-guide/,301,alias
+/docs/fine-tuning-guide/,/docs/fine-tuning/fine-tuning-guide/,301,alias
+/docs/guide-train-a-reasoning-model,/docs/fine-tuning/guide-train-a-reasoning-model/,301,alias
+/docs/guide-train-a-reasoning-model/,/docs/fine-tuning/guide-train-a-reasoning-model/,301,alias
+/docs/evaluations,/docs/evals-and-specs/evaluations/,301,alias
+/docs/evaluations/,/docs/evals-and-specs/evaluations/,301,alias
 # manual rows below. Every row above is derived from ref/legacy_sitemap.xml,
 # which is a snapshot of what GitBook served before the pages below existed
 # and cannot be refreshed (no egress). These paths therefore live only in this
@@ -168,3 +142,49 @@ old_path,new_path,status,source
 # verify_redirects.mjs proves it was built.
 /docs/evals-and-specs/openenv,/docs/evals-and-specs/openenv/,301,manual
 /docs/evals-and-specs/openenv.md,/docs/evals-and-specs/openenv.md,301,manual
+# 2026-12-01: URLs GitBook served before a page moved. Found by mining origin/main's full git
+# history for renamed or deleted pages, then CONFIRMED against live GitBook (docs.kiln.app) with
+# probe_gitbook_redirects.sh: each answered a redirect to exactly this target. GitBook used 307;
+# these are 301 because the moves are permanent. History URLs that GitBook 404'd are not listed.
+/basics/collaboration,/docs/collaboration/,301,manual
+/basics/collaboration/,/docs/collaboration/,301,manual
+/basics/fine-tuning-guide,/docs/fine-tuning/fine-tuning-guide/,301,manual
+/basics/fine-tuning-guide/,/docs/fine-tuning/fine-tuning-guide/,301,manual
+/basics/models-and-ai-providers,/docs/models-and-ai-providers/,301,manual
+/basics/models-and-ai-providers/,/docs/models-and-ai-providers/,301,manual
+/basics/organizing-datasets,/docs/organizing-datasets/,301,manual
+/basics/organizing-datasets/,/docs/organizing-datasets/,301,manual
+/basics/privacy,/docs/privacy/,301,manual
+/basics/privacy/,/docs/privacy/,301,manual
+/basics/rest-api,/developers/rest-api/,301,manual
+/basics/rest-api/,/developers/rest-api/,301,manual
+/basics/reviewing-and-rating-data,/docs/reviewing-and-rating/,301,manual
+/basics/reviewing-and-rating-data/,/docs/reviewing-and-rating/,301,manual
+/basics/synthetic-data-generation,/docs/synthetic-data-generation/,301,manual
+/basics/synthetic-data-generation/,/docs/synthetic-data-generation/,301,manual
+/docs/documents-and-search-rag/evaluating-rag-with-q-and-a-data-gen,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,manual
+/docs/documents-and-search-rag/evaluating-rag-with-q-and-a-data-gen/,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,manual
+/docs/evaluations/evaluate-appropriate-tool-use,/docs/evals-and-specs/evaluate-appropriate-tool-use/,301,manual
+/docs/evaluations/evaluate-appropriate-tool-use/,/docs/evals-and-specs/evaluate-appropriate-tool-use/,301,manual
+/docs/evaluations/evaluate-rag-accuracy-q-and-a-evals,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,manual
+/docs/evaluations/evaluate-rag-accuracy-q-and-a-evals/,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,manual
+/docs/evaluations/evaluate-search-rag-with-q-and-a-data,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,manual
+/docs/evaluations/evaluate-search-rag-with-q-and-a-data/,/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/,301,manual
+/docs/evaluators,/docs/evals-and-specs/evaluations/,301,manual
+/docs/evaluators/,/docs/evals-and-specs/evaluations/,301,manual
+/docs/guide-train-your-own-reasoning-model,/docs/fine-tuning/guide-train-a-reasoning-model/,301,manual
+/docs/guide-train-your-own-reasoning-model/,/docs/fine-tuning/guide-train-a-reasoning-model/,301,manual
+/docs/kiln-datamodel,/developers/kiln-datamodel/,301,manual
+/docs/kiln-datamodel/,/developers/kiln-datamodel/,301,manual
+/docs/python-library-quickstart,/developers/python-library-quickstart/,301,manual
+/docs/python-library-quickstart/,/developers/python-library-quickstart/,301,manual
+/docs/reasoning-thinking-and-chain-of-thought,/docs/reasoning-and-chain-of-thought/,301,manual
+/docs/reasoning-thinking-and-chain-of-thought/,/docs/reasoning-and-chain-of-thought/,301,manual
+/docs/rest-api,/developers/rest-api/,301,manual
+/docs/rest-api/,/developers/rest-api/,301,manual
+/docs/tools-and-mcp/running-tools-as-tasks,/docs/tools-and-mcp/connect-to-existing-agents/,301,manual
+/docs/tools-and-mcp/running-tools-as-tasks/,/docs/tools-and-mcp/connect-to-existing-agents/,301,manual
+/getting-started/python-library-quickstart,/developers/python-library-quickstart/,301,manual
+/getting-started/python-library-quickstart/,/developers/python-library-quickstart/,301,manual
+/getting-started/quickstart,/docs/quickstart/,301,manual
+/getting-started/quickstart/,/docs/quickstart/,301,manual

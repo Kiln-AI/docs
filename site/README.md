@@ -403,8 +403,8 @@ the `.md` endpoints were built. Note what that does and does not establish:
 GitBook is *recorded* as serving a markdown copy of every page, but nobody has
 fetched one, so `/docs/quickstart.md` is our reading of the spelling rather
 than an observed URL. These rows assert our build output, not GitBook's URL
-inventory — which is why the verifier's "185 paths" is 138 inventory paths
-plus 47 build-output assertions, not 185 old URLs.
+inventory — which is why the verifier's "201 paths" is 154 inventory paths
+plus 47 build-output assertions, not 201 old URLs.
 
 `/sitemap.xml` is a `structural` row because `@astrojs/sitemap` can only emit
 `sitemap-index.xml`; that is the URL to give Search Console, and the redirect
@@ -554,7 +554,7 @@ in `package.json`.** Callers pass only their oracle, because the floor has to
 move in step with the inventory and a floor only some callers pass has stopped
 being a floor.
 
-It is **185** today: 138 URLs from the inventory, plus 47 `.md` endpoint
+It is **201** today: 154 URLs from the inventory, plus 47 `.md` endpoint
 identity rows that assert our own build output rather than GitBook's.
 
 **It moves in both directions, and it moves in `package.json`.** Raise it when
@@ -1213,9 +1213,19 @@ redone.
       no one will ever request — harmless, but say so in the CSV rather than
       leaving the claim standing.
 
-- [ ] **Probe the 34 `alias-generated` rows.** These are the redirect map's one
-      soft spot: inferred from GitBook's flat-alias pattern, never requested.
-      This loop asks the live site about all 17 slashless forms.
+- [x] **Probe the `alias-generated` rows — done 2026-12-01.** Run against
+      live GitBook (with `probe_gitbook_redirects.sh`, which also probed 30
+      historical URLs mined from git history). Result: **only 3 of the 16 flat
+      aliases exist** (`/docs/fine-tuning-guide`,
+      `/docs/guide-train-a-reasoning-model`, `/docs/evaluations`), and all 3
+      were pages' former URLs rather than a general GitBook alias feature.
+      Those 6 rows are promoted to `alias`; the other 13 aliases (26 rows) are
+      deleted and listed in `ref/alias_exclusions.txt`. The same run confirmed
+      21 historical URLs, now `manual` rows in `redirects.csv` (42 with both
+      slash forms).
+
+      To re-check any `alias-generated` rows that appear later, this loop asks
+      the live site about each slashless form:
 
       ```sh
       awk -F, '$4=="alias-generated" && $1 !~ /\/$/ {print $1}' redirects.csv \
@@ -1495,7 +1505,7 @@ proves:
 | `npm test` | The Python and JS suites: chain-flattening, duplicate detection, the redirect verifier's own logic, the QA detectors. |
 | `npm run redirects:check` | `public/_redirects` still matches `redirects.csv` — nobody hand-edited one without the other. |
 | `npm run build` | Builds, **and** every internal link resolves, the stale-anchor list is current, `dist/_headers` was written, and no unoptimized image original leaked into `dist/_astro`. |
-| `npm run verify:redirects -- --dist dist` | All 185 paths resolve when the rules in `dist/_redirects` are applied — offline, so this is about the rules, not the host. |
+| `npm run verify:redirects -- --dist dist` | All 201 paths resolve when the rules in `dist/_redirects` are applied — offline, so this is about the rules, not the host. |
 | `npm run qa` | No residual GitBook markup in the content sources. |
 
 This is the set CI runs on every PR, in the same order, **plus `npm run qa`** —
@@ -1810,7 +1820,8 @@ Full detail, including the alias promote-and-exclude rules, is in
 
 **Why the inferred rows cannot cause this — and the one way that could
 change.** A generated alias for a URL GitBook never served is a rule that never
-fires, so the 34 `alias-generated` rows can only fail by being *too few*. That
+fires, so generated alias rows can only fail by being *too few*. (None are
+left: the 2026-12-01 probe promoted the 3 real ones and excluded the rest.) That
 is why the response to a 404 spike is always to add rows, never to remove them.
 
 The reason it holds is not that nothing links to those URLs. It is that

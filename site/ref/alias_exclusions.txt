@@ -22,4 +22,19 @@
 #
 # One path per line. Blank lines and `#` comments are ignored.
 #
-# Nothing is excluded yet — the probe has not run.
+# Probed against live GitBook on 2026-12-01: these 13 answered 404 in both slash forms.
+# The 3 aliases that did redirect were promoted to `alias`; all 3 were pages' former URLs,
+# not a general GitBook alias feature, so the flat-alias pattern itself is not supported.
+/docs/fine-tuning-for-tool-use
+/docs/specifications
+/docs/judge-types
+/docs/llm-judges
+/docs/code-judges
+/docs/evaluate-rag-accuracy-q-and-a-evals
+/docs/evaluate-appropriate-tool-use
+/docs/code-tools
+/docs/connect-to-existing-agents
+/docs/prompt-generators
+/docs/synthetic-data-guides
+/docs/generating-synthetic-data
+/docs/automatic-git-sync
