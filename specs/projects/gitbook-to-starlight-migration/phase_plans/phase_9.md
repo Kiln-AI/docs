@@ -1,5 +1,5 @@
 ---
-status: draft
+status: complete
 ---
 
 # Phase 9: Reconcile late content, then remove the transformer
@@ -11,6 +11,18 @@ that landed on `origin/main` after the content freeze at `1dde281` and bring it
 into the hand-maintained Starlight content. The second is demolition: delete
 `gitbook_to_starlight.py`, the `npm run convert` wiring, and any remaining
 migration-only scripts.
+
+### Closed: the transformer is deleted
+
+GitBook was decommissioned after cutover, so nothing can arrive that needs
+converting. `site/scripts/gitbook_to_starlight.py` and
+`site/scripts/test_gitbook_to_starlight.py` are deleted; `site/README.md` keeps
+a short history note and how to read the script out of git
+(`git show d6d5974:site/scripts/gitbook_to_starlight.py`). There was no
+`npm run convert` wiring to remove. The redirect scripts and `site/ref/` stay:
+they maintain and evidence the permanent redirect map, not the migration.
+
+The record below is kept as written.
 
 **The first half has been performed twice — the second time for real — and the
 second half should still not happen yet.** Both conclusions are evidenced

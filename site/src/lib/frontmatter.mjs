@@ -7,8 +7,8 @@
  * ("mapping values are not allowed here"), and the audience for these files is
  * precisely the machines that will try to parse them.
  *
- * `scripts/gitbook_to_starlight.py` already solved this the same way when it
- * wrote frontmatter into `src/content/docs`; this keeps the two consistent.
+ * The GitBook converter (since deleted) solved this the same way when it wrote
+ * the frontmatter in `src/content/docs`; this keeps the two consistent.
  */
 
 /**
