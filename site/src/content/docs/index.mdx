@@ -2,6 +2,8 @@
 title: Kiln AI Docs
 description: Rapid AI Prototyping and Dataset Collaboration Tool
 template: doc
+# One section, so the right-hand "On this page" column would list only Overview.
+tableOfContents: false
 hero:
   tagline: The easiest tool for fine-tuning, evals, synthetic data generation, and shipping AI systems that actually work.
   actions:
@@ -19,43 +21,13 @@ hero:
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import IconLinkCard from '../../components/IconLinkCard.astro';
 
-## Jump right in
-
-<CardGrid>
-  <LinkCard title="Quickstart" description="Download our app, set up a task, and run AI models." href="/docs/quickstart/" />
-  <LinkCard title="Kiln Harness Tuner" description="Automatically tune your agent's tools, prompts, skills and model." href="/docs/harness-tuner/" />
-  <LinkCard title="Models and AI Providers" description="Manage which models you can use in Kiln." href="/docs/models-and-ai-providers/" />
-  <LinkCard title="Fine Tuning" description="Our guide for fine tuning AI models." href="/docs/fine-tuning/fine-tuning-guide/" />
-  <LinkCard title="Evals" description="Evaluate the quality of your models and tasks." href="/docs/evals-and-specs/" />
-  <LinkCard title="Tools & MCP" description="Connect tools to Kiln." href="/docs/tools-and-mcp/" />
-  <LinkCard title="Code Tools" description="Write a Python function that runs as a tool." href="/docs/tools-and-mcp/code-tools/" />
-  <LinkCard title="Search Tools / RAG" description="Add documents and create search indexes." href="/docs/documents-and-search-rag/" />
-  <LinkCard title="Agents" description="Build multi-action agentic systems." href="/docs/agents/" />
-  <LinkCard title="Synthetic Data Generation" description="Generate training data for models with AI." href="/docs/synthetic-data-generation/" />
-  <LinkCard title="Skills" description="Dynamically load prompts for the current goal." href="/docs/skills/" />
-  <LinkCard title="Python Library Setup" description="Install and use our Python library." href="/developers/python-library-quickstart/" />
-  <LinkCard title="Demo Project" description="End to end demo video showing how to use Kiln." href="/docs/end-to-end-project-demo/" />
-  <LinkCard title="Build a Reasoning Model" description="Create your own reasoning model, like o3 or R1." href="/docs/fine-tuning/guide-train-a-reasoning-model/" />
-</CardGrid>
-
-## What you can build
-
-<CardGrid stagger>
-  <Card title="Fine Tuning" icon="setting">
-    Zero-code fine-tuning for Llama, GPT-4o, and more. Automatic serverless deployment of models.
-  </Card>
-  <Card title="Evals" icon="approve-check">
-    Evaluate the quality of your models and tasks using state of the art evaluators.
-  </Card>
-  <Card title="Harness Tuner" icon="setting">
-    Automatically tune your agent's tools, prompts, skills, model and settings, using your evals.
-  </Card>
-  <Card title="Optimizers" icon="rocket">
-    Find the best model, prompt or fine-tune for your task. Improve quality and lower costs.
-  </Card>
-  <Card title="Team Collaboration" icon="puzzle">
-    Git-based version control for your AI datasets. Collaborate with QA, PM, and subject matter experts.
-  </Card>
-</CardGrid>
+<div class="icon-card-grid not-content">
+  <IconLinkCard title="Quickstart" href="/docs/quickstart/" icon="rocket" description="Download our app, set up a task, and run AI models." />
+  <IconLinkCard title="Harness Tuner" href="/docs/harness-tuner/" icon="setting" description="Automatically tune your agent's tools, prompts, skills, model and settings, using your evals." />
+  <IconLinkCard title="Evals" href="/docs/evals-and-specs/" icon="approve-check" description="Evaluate the quality of your models and tasks using state of the art evaluators." />
+  <IconLinkCard title="Synthetic Data" href="/docs/synthetic-data-generation/" icon="add-document" description="Generate training data for models with AI." />
+  <IconLinkCard title="Models & Providers" href="/docs/models-and-ai-providers/" icon="server" description="Manage which models you can use in Kiln." />
+  <IconLinkCard title="End to End Demo" href="/docs/end-to-end-project-demo/" icon="laptop" description="End to end demo video showing how to use Kiln." />
+</div>

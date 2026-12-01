@@ -1,0 +1,27 @@
+---
+/**
+ * A whole-card link with an icon tile: Starlight's LinkCard has no icon and
+ * its Card is not a link, so the home page grid uses this instead. Styling
+ * lives in src/styles/custom.css under `.icon-card-grid`, reusing the theme's
+ * card tokens so it matches the other cards on the site.
+ */
+import { Icon } from '@astrojs/starlight/components';
+import type { ComponentProps } from 'astro/types';
+
+interface Props {
+	title: string;
+	href: string;
+	icon: ComponentProps<typeof Icon>['name'];
+	description: string;
+}
+
+const { title, href, icon, description } = Astro.props;
+---
+
+<a class="icon-link-card" href={href}>
+	<span class="icon-link-card__head">
+		<span class="icon-link-card__icon"><Icon name={icon} /></span>
+		<span class="icon-link-card__title">{title}</span>
+	</span>
+	<span class="icon-link-card__description">{description}</span>
+</a>

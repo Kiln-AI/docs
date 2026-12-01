@@ -603,8 +603,8 @@ def _md_endpoint_rows(sitemap_paths: list[str], claimed: set[str]) -> list[Row]:
     They are in the inventory so `verify_redirects.mjs` proves the endpoints
     were actually built.
 
-    The site root has no `.md` form: the landing page is a splash page whose
-    body is JSX, and the mechanical spelling would be `/.md`.
+    The site root has no `.md` form: the landing page's body is JSX
+    components, not prose, and the mechanical spelling would be `/.md`.
     """
     rows = []
     for path in sitemap_paths:

@@ -35,7 +35,7 @@ npm run serve     # build + preview in one step
 | Path | What it is |
 | --- | --- |
 | `src/content/docs/**` | Every page. Directory structure is the URL structure. |
-| `src/content/docs/index.mdx` | The landing page — an MDX splash page using Starlight's `Card`/`LinkCard` components. |
+| `src/content/docs/index.mdx` | The landing page — an MDX page on the normal `doc` template (so it has the sidebar): a hero, then six `IconLinkCard`s in a grid. |
 | `src/content/docs/docs/fine-tuning/index.mdx`, `src/content/docs/docs/optimizers.mdx` | The two content pages that are MDX rather than markdown, because they render card grids with a component. See [Card grids](#card-grids) — and read [The GitBook converter](#the-gitbook-converter) before reconciling either of them. |
 | `src/assets/**` | Images. Referenced from pages with relative markdown links, which is what puts them through Astro's image pipeline. |
 | `public/assets/**` | Videos, and the handful of images referenced from raw HTML. Served verbatim. |
@@ -51,6 +51,7 @@ npm run serve     # build + preview in one step
 | `scripts/qa_pages.mjs` | The page-QA sweep: residual GitBook markup in the sources, plus an optional real-browser render of every built page. `npm run qa`, and see [Page QA](#page-qa). |
 | `src/components/Footer.astro` | Starlight's footer plus the visible `llms.txt` link. |
 | `src/components/CoverCard.astro` | A `LinkCard` with a cover image above the title. What GitBook's card-table widget became. See [Card grids](#card-grids). |
+| `src/components/IconLinkCard.astro` | A whole-card link with an icon tile, for the landing page grid. Starlight's `LinkCard` has no icon and its `Card` is not a link. Styled by `.icon-card-grid` in `src/styles/custom.css`. |
 | `src/starlightRouteData.ts` | Route middleware that rewrites each page's raw markdown before the theme reads it. |
 | `public/og.png` | The one social preview image (Kiln's brand card), shared by every page. |
 | `public/favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `android-chrome-*.png`, `site.webmanifest` | The Kiln favicon set — see [Social preview and favicon](#social-preview-and-favicon). |
@@ -279,8 +280,8 @@ not in `sitemap.xml` — GitBook did not advertise them either — but they are 
 `redirects.csv` as identity rows, which is what makes `verify_redirects.mjs`
 check that all 47 were actually built.
 
-The landing page has no `.md` form. It is a splash page whose body is JSX
-rather than prose, and the mechanical spelling would be `/.md`.
+The landing page has no `.md` form. Its body is JSX components rather than
+prose, and the mechanical spelling would be `/.md`.
 
 ### Absolute asset URLs
 

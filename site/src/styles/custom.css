@@ -79,3 +79,62 @@ a.entry-link {
     justify-content: center;
   }
 }
+
+/* Home page card grid (src/components/IconLinkCard.astro). The wrapper carries
+   `not-content`, so Starlight's markdown link and spacing styles stay out; the
+   card look reuses starlight-theme-black's card tokens, including its rotating
+   icon tints, so these match the theme's own cards. */
+.icon-card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+@media (min-width: 640px) {
+  .icon-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.icon-link-card {
+  --card-icon-background: var(--secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border-radius: calc(var(--radius) + 0.25rem);
+  background-color: var(--code-background);
+  color: var(--foreground);
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+.icon-link-card:hover,
+.icon-link-card:focus-visible {
+  background-color: color-mix(in oklab, var(--code-background) 75%, var(--secondary));
+}
+.icon-link-card:nth-child(4n + 1) { --card-icon-background: color-mix(in oklab, var(--sl-color-orange) 18%, var(--secondary)); }
+.icon-link-card:nth-child(4n + 2) { --card-icon-background: color-mix(in oklab, var(--sl-color-purple) 18%, var(--secondary)); }
+.icon-link-card:nth-child(4n + 3) { --card-icon-background: color-mix(in oklab, var(--sl-color-green) 18%, var(--secondary)); }
+.icon-link-card:nth-child(4n + 4) { --card-icon-background: color-mix(in oklab, var(--sl-color-red) 18%, var(--secondary)); }
+.icon-link-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.icon-link-card__icon {
+  display: inline-flex;
+  padding: 0.5rem;
+  border-radius: calc(var(--radius) - 2px);
+  background-color: var(--card-icon-background);
+}
+.icon-link-card__icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+.icon-link-card__title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+.icon-link-card__description {
+  font-size: 0.875rem;
+  line-height: 1.625rem;
+  color: var(--muted-foreground);
+}
