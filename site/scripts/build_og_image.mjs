@@ -11,8 +11,8 @@
  *
  *   npm run og
  *
- * Like `public/favicon.svg`, the typography here stands in for a real brand
- * asset. There is no Kiln logo in this repo to use.
+ * The typography here stands in for a real brand asset; replace the PNG, or
+ * these constants, when one exists. (The favicons in public/ are the real set.)
  */
 
 import { writeFile } from 'node:fs/promises';

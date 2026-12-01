@@ -61,16 +61,35 @@ a.entry-link {
   min-height: 2rem;
 }
 
-/* The theme sizes the splash hero image with `.hero > img`, but in the
-   media-top layout the image is wrapped in a `.hero-image` div, so the child
-   combinator misses it: the image renders at its intrinsic 400px inside a
-   328px column and pushes the landing page sideways on a 375px viewport. Cap
-   it at the column instead of picking a new size, so the desktop hero -- which
-   already fits -- is unchanged. */
-.hero .hero-image {
-  max-width: 100%;
+/* The theme renders the `.hero-image` box even when the hero has no image, and
+   on desktop that empty flex item plus the row gap pushes the title and actions
+   right of the content column. It marks image-less heroes by omitting
+   `data-has-image`, so hide the box exactly then. The theme also centers the
+   hero (`justify-content`/`align-items: center`), which only reads right with
+   an image beside the text; alone, the text block floats inward of the content
+   column below it, so align it to the start instead. Desktop only: below
+   1024px the theme stacks the hero as a centered full-width column, which
+   already lines up, and start-aligning it there stops the actions wrapping
+   and pushes the last one off a phone screen. */
+@media (min-width: 1024px) {
+  .hero:not([data-has-image]) {
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
 }
-.hero .hero-image img {
-  max-width: 100%;
-  height: auto;
+.hero:not([data-has-image]) .hero-image {
+  display: none;
+}
+
+/* Stack the hero buttons on phones. The theme lays them out as one centered,
+   non-wrapping row, which three buttons overflow on a narrow screen;
+   full-width rows read more cleanly than three uneven pills. */
+@media (max-width: 640px) {
+  .hero .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero .actions .sl-link-button {
+    justify-content: center;
+  }
 }

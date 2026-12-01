@@ -18,6 +18,14 @@ import { absolutizePageBody } from './lib/page-markdown';
  */
 export const onRequest = defineRouteMiddleware(async (context) => {
 	const route = context.locals.starlightRoute;
+
+	// The "Kiln AI" site title at the top left is the brand link, so it goes to
+	// the product homepage. The docs home is the "Docs" nav link instead (see
+	// navLinks in astro.config.mjs). Set here rather than by overriding the
+	// SiteTitle component, which starlight-theme-black already overrides and
+	// whose NavBar it does not export.
+	if (route) route.siteTitleHref = 'https://kiln.app';
+
 	const entry = route?.entry;
 	if (!entry?.body || !context.site) return;
 

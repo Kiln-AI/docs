@@ -62,6 +62,12 @@ const head = [
   { tag: 'meta', attrs: { property: 'og:image:height', content: OG_IMAGE_HEIGHT } },
   { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Kiln AI documentation' } },
   { tag: 'meta', attrs: { name: 'twitter:image', content: OG_IMAGE } },
+  // The Kiln favicon set (public/). Starlight emits <link rel="icon"> for the
+  // `favicon` option below; the sized PNGs, touch icon and manifest are extra.
+  { tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' } },
+  { tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' } },
+  { tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' } },
+  { tag: 'link', attrs: { rel: 'manifest', href: '/site.webmanifest' } },
 ];
 
 if (CLOUDFLARE_ANALYTICS_TOKEN) {
@@ -90,6 +96,12 @@ export default defineConfig({
     staleAnchorsStillStale({ entries: staleAnchors, contentDir: CONTENT_DIR }),
     starlight({
       title: 'Kiln AI',
+      favicon: '/favicon.ico',
+      // "[logo] Kiln AI": replacesTitle stays false so the title text renders
+      // beside it, and alt stays empty because that text already names it.
+      // The SVG animates once on load, only under prefers-reduced-motion:
+      // no-preference.
+      logo: { src: './src/assets/logo.svg' },
       description: 'Rapid AI Prototyping and Dataset Collaboration Tool',
       customCss: ['./src/styles/custom.css'],
       head,
@@ -130,10 +142,12 @@ export default defineConfig({
             // Scira and leaves the other three.
             showMarkdownActions: { agents: { scira: false } },
           },
+          // The site title ("Kiln AI", to the left of these) links to kiln.app,
+          // not here: see siteTitleHref in src/starlightRouteData.ts.
           navLinks: [
-            { label: 'Docs', link: '/docs/quickstart/' },
-            { label: 'Developers', link: '/developers/python-library-quickstart/' },
-            { label: 'Download', link: 'https://kiln.app' },
+            { label: 'Docs', link: '/' },
+            { label: 'Quickstart', link: '/docs/quickstart/' },
+            { label: 'Download', link: 'https://kiln.app/download' },
           ],
         }),
         // Replaces the llms.txt GitBook generated for us. Emits /llms.txt (an

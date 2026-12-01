@@ -53,7 +53,7 @@ npm run serve     # build + preview in one step
 | `src/components/CoverCard.astro` | A `LinkCard` with a cover image above the title. What GitBook's card-table widget became. See [Card grids](#card-grids). |
 | `src/starlightRouteData.ts` | Route middleware that rewrites each page's raw markdown before the theme reads it. |
 | `public/og.png` | The one social preview image, shared by every page. Rebuild with `npm run og`. |
-| `public/favicon.svg` | Placeholder favicon — see [Social preview and favicon](#social-preview-and-favicon). |
+| `public/favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `android-chrome-*.png`, `site.webmanifest` | The Kiln favicon set — see [Social preview and favicon](#social-preview-and-favicon). |
 | `astro.config.mjs` | Site config, theme, nav, `head` tags, analytics. |
 | `src/styles/custom.css` | Accent colours and a few content-level rules. |
 
@@ -325,13 +325,16 @@ npm run og
 is a tool, not a build step — the PNG is committed, and text rasterises with
 whatever fonts the machine has, so reruns are not byte-identical.
 
-**Both `og.png` and `favicon.svg` are placeholders.** They are typography and
-a "K" tile in the site's own palette, because there is no Kiln logo anywhere
-in this repo or its history. Dropping in the real brand assets is a file swap:
-`favicon.svg` is hand-editable, and the OG image's wording and colours are
-constants at the top of the generator. Starlight links `/favicon.svg` from
-every page whether or not it exists, so the placeholder is what stops 49 pages
-404ing on it.
+**The favicons are Kiln's real brand set** (`favicon.ico`, 16 and 32px PNGs,
+the Apple touch icon, two Android sizes and `site.webmanifest`, all in
+`public/`). `favicon.ico` is Starlight's `favicon` option; the rest are extra
+`<link>` tags in the `head` array. The manifest's icon paths are root-absolute
+(`/android-chrome-192x192.png`) because the files sit at the site root, not in
+an `icons/` folder as the generator that produced them assumed.
+
+**`og.png` is still a placeholder** — typography and a "K" tile in the site's
+own palette. Replacing it is a file swap, or edit the wording and colours,
+which are constants at the top of the generator.
 
 ## Analytics
 
@@ -1083,9 +1086,9 @@ than alongside it.
   GitBook is live. And the way it was found — diffing the live sitemap against
   the built output — is worth repeating before decommission, because nothing
   else in this repo can detect a page that exists only upstream.
-- **The favicon and OG image are placeholders.** There is no Kiln logo in this
-  repo to build them from — see
-  [Social preview and favicon](#social-preview-and-favicon).
+- **The OG image is a placeholder** — see
+  [Social preview and favicon](#social-preview-and-favicon). The favicons are
+  the real Kiln set.
 
 ## Troubleshooting
 
@@ -1340,11 +1343,10 @@ committed, and one confirmation.
 
 #### Group 3 — before the site becomes the public one
 
-- [ ] **Replace `public/favicon.svg` and `public/og.png`.** Both are
-      placeholders built from type and the site's palette, because **there is
-      no Kiln logo anywhere in this repo or its git history**. They are what
-      every share card and browser tab will show — see
-      [Social preview and favicon](#social-preview-and-favicon).
+- [ ] **Replace `public/og.png`.** It is a placeholder built from type and
+      the site's palette, and it is what every share card will show — see
+      [Social preview and favicon](#social-preview-and-favicon). (The favicons
+      are already the real Kiln set.)
 - [ ] **Read the two descriptions nobody at Kiln wrote.**
       `docs/structured-data-json.md` and `docs/keyboard-shortcuts.md` had none
       in GitBook, so the copy in them is ours. Thirty seconds each.

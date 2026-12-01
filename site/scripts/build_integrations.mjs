@@ -163,8 +163,8 @@ export function optimizedImagesOnly({ maxOriginals = MAX_UNOPTIMIZED_ORIGINALS }
 }
 
 /**
- * One original survives today: `hero.png`, kept by the landing page's splash
- * hero. The allowance is deliberately tight — a regression pins all 68.
+ * None survive today (the landing page's hero image was removed). The
+ * allowance is deliberately tight — a regression pins all 68.
  */
 export const MAX_UNOPTIMIZED_ORIGINALS = 4;
 
