@@ -59,7 +59,7 @@ Working with Evals in Kiln is easy. We'll walk through the flow of creating your
 * [Finding the Ideal Run Method](/docs/evals-and-specs/evaluations/#finding-the-ideal-run-method)
 * [Iterate and Expand](/docs/evals-and-specs/evaluations/#iterate-and-expand)
 
-<figure style="max-width:188px">
+<figure style="max-width:375px">
 
 ![](../../../../assets/Screenshot-2025-06-27-at-10.52.26-AM.png)
 

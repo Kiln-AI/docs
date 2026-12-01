@@ -393,7 +393,7 @@ Cloudflare Workers, which supports `_redirects` natively for static assets.
 ```csv
 old_path,new_path,status,source
 /docs/quickstart,/docs/quickstart/,301,sitemap
-/docs/fine-tuning-guide,/docs/fine-tuning/fine-tuning-guide/,301,alias-generated
+/docs/fine-tuning-guide,/docs/fine-tuning/fine-tuning-guide/,301,alias
 /docs,/docs/quickstart/,301,structural
 ```
 
@@ -402,10 +402,10 @@ old_path,new_path,status,source
 | `source` | Where it came from | URL known to exist? |
 | --- | --- | --- |
 | `sitemap` | `ref/legacy_sitemap.xml`, GitBook's own sitemap | Yes |
-| `alias-generated` | The flat-alias pattern, applied to nested pages | **No — inferred** |
+| `alias-generated` | The flat-alias pattern, applied to nested pages. None today: the probe settled every one | **No — inferred** |
 | `structural` | Paths we chose to catch, e.g. `/docs`, `/sitemap.xml` | No — deliberate |
-| `md-endpoint` | A page's `.md` URL, served rather than redirected | **No — the spelling is inferred** |
-| `alias` | A flat alias a probe confirmed returns 200 | Yes |
+| `md-endpoint` | A page's `.md` URL, served rather than redirected | Yes — spelling confirmed against GitBook |
+| `alias` | A flat alias the probe confirmed GitBook redirects to this row's `new_path` | Yes |
 | `crawl` | A crawl of the live site | Yes |
 | `gsc` | Search Console's indexed-pages export | Yes, historically |
 | `manual` | Added by hand | Your call |
@@ -419,8 +419,10 @@ the `.md` endpoints were built. Note what that does and does not establish:
 GitBook served a markdown copy of every page at the same spelling — confirmed
 by fetching `/docs/quickstart.md` from live GitBook on 2026-12-01
 (`200 text/markdown`). These rows still assert our build output, not GitBook's
-URL inventory — which is why the verifier's "201 paths" is 154 inventory paths
-plus 47 build-output assertions, not 201 old URLs.
+URL inventory — which is why the verifier's "201 paths" are 153 non-`.md`
+inventory paths plus 48 `.md` paths, of which 47 are build-output assertions and
+one (the deleted Automatic Prompt Optimizer page's) is a real GitBook URL that
+now redirects — not 201 old URLs.
 
 `/sitemap.xml` is a `structural` row because `@astrojs/sitemap` can only emit
 `sitemap-index.xml`; that is the URL to give Search Console, and the redirect
@@ -429,10 +431,13 @@ covers the one it already has on file.
 **GitBook serves some nested pages at a flat path too** —
 `/docs/fine-tuning/fine-tuning-guide` is also served at
 `/docs/fine-tuning-guide`, and both are indexed by Google. Which pages have an
-alias can only be learned by asking the live site. That probe has not run, so
-every `alias-generated` row is an inference from the pattern rather than an
-observed URL. They are marked as such rather than quietly mixed in with the
-real ones.
+alias can only be learned by asking the live site, and it was asked on
+2026-12-01 (see [group 1](#group-1--while-gitbook-is-still-live)): only 3 of the
+16 inferred aliases existed. Those are `alias` rows now, and the 13 that 404'd
+are in `ref/alias_exclusions.txt` so a refresh does not regenerate them. The CSV
+has no `alias-generated` rows today. Any a later refresh produces, for a newly
+nested page, are inferences, and are marked as such rather than quietly mixed
+in with the real ones.
 
 ```sh
 npm run redirects          # redirects.csv -> public/_redirects
@@ -444,7 +449,7 @@ and the Cloudflare build needs no Python.
 
 **The Workers limits**, which are the ones that apply now: **2,000 static
 rules plus 100 dynamic ones**, 2,100 in total, and 1,000 characters per line.
-We emit 89 static rules and no dynamic ones. `MAX_RULES` in
+We emit 105 static rules and no dynamic ones. `MAX_RULES` in
 `scripts/build_redirects.py` is 2,000, which matches the static cap.
 
 Two documented Workers behaviours worth knowing before editing rules:
@@ -500,8 +505,9 @@ rule would leave the URL working and silently stop it passing ranking on.
 
 Two corollaries:
 
-- **The expected status at a slashless path is 301**, not "301 or 308". A 307
-  or 308 means our rule did not apply. `verify_redirects.mjs` would also reject
+- **The expected status at a slashless path is 301.** A 307 means our rule
+  did not apply and `html_handling` answered instead — observed on a real
+  preview. `verify_redirects.mjs` would also reject
   a temporary redirect, as it should — `--allow-temporary` exists only for a
   deliberate [302 launch window](#if-it-goes-wrong-rolling-back).
 - **This is a preview, not the production custom domain.** A preview and
@@ -549,8 +555,9 @@ npm run verify:redirects -- --base-url https://<preview>-kiln-docs.<subdomain>.w
 
 Without it the server has to do the redirecting itself, which is the thing
 actually being tested. A path passes if it returns 200, or redirects
-permanently (301 or 308 — Workers' own `html_handling: auto-trailing-slash`
-normalisation uses 308) to something that returns 200.
+permanently (301 or 308) to something that returns 200. Workers' own
+`html_handling: auto-trailing-slash` normalisation answers 307, which is
+temporary, so a path that only resolves through it fails.
 
 Every source path is held to the destination `redirects.csv` names for it, so a
 rule that is missing, or that points at the wrong page, fails even when the
@@ -570,8 +577,9 @@ in `package.json`.** Callers pass only their oracle, because the floor has to
 move in step with the inventory and a floor only some callers pass has stopped
 being a floor.
 
-It is **201** today: 154 URLs from the inventory, plus 47 `.md` endpoint
-identity rows that assert our own build output rather than GitBook's.
+It is **201** today: 153 non-`.md` URLs from the inventory, plus 48 `.md`
+paths — 47 identity rows that assert our own build output, and the deleted
+Automatic Prompt Optimizer page's `.md`, which redirects.
 
 **It moves in both directions, and it moves in `package.json`.** Raise it when
 the inventory grows. Lower it when the inventory legitimately shrinks — which
@@ -622,10 +630,11 @@ them like this rather than rebuilding:
    the human-supplied rows (`alias`, `crawl`, `gsc`, `manual`) verbatim, prints
    what changed, and rewrites `public/_redirects`.
 
-   126 of the 135 rows are generated ones, so a refresh rewrites those and
-   preserves the 9 `manual` rows — the two pages that postdate the sitemap
-   snapshot and the five that replace the deleted Automatic Prompt Optimizer
-   page. That split is load-bearing: those rows cannot be derived from `ref/`,
+   94 of the 153 rows are generated ones, so a refresh rewrites those and
+   preserves the other 59: 6 `alias` rows and 53 `manual` rows — the pages
+   that postdate the sitemap snapshot, the rows that replace the deleted
+   Automatic Prompt Optimizer page, and the GitBook-history moves the probe
+   confirmed. That split is load-bearing: those rows cannot be derived from `ref/`,
    so a generated source on any of them would mean a refresh deleted them. It
    also matters during a deliberate 302 window — see
    [If it goes wrong](#if-it-goes-wrong-rolling-back).
@@ -747,7 +756,10 @@ where a deleted page leaves generated rows pointing at a 404; and
 `.gitbook.yaml`, where a GitBook-side redirect has to be ported into
 `redirects.csv` or the URL 404s at cutover.
 
-The script prints this whole procedure if you forget it.
+The script prints a short form of this procedure if you forget it.
+
+Remove the worktrees when you are done, so `.git/worktrees` does not collect
+them: `git worktree remove "$scratch/main" "$scratch/base"`.
 
 `--out` writes the converted pages to a scratch directory and nothing else — no
 assets, no `sidebar.json`, no deletions — so pages can be copied in one at a
@@ -796,7 +808,7 @@ that is a hardlink to a source file keeps its own inode rather than being
 truncated, and a page appears whole or not at all.
 
 What is *not* checked is whether the target holds unrelated non-markdown
-content, so `--out ~` will happily scatter 46 pages across a home directory
+content, so `--out ~` will happily scatter 48 pages across a home directory
 that does not contain the checkout. Use a fresh directory outside the checkout —
 `mktemp -d` is the obvious choice.
 
@@ -1043,24 +1055,21 @@ decommissioned. Those items are collected as
 and they are the reason the checklist comes before the cutover procedure rather
 than alongside it.
 
-- **The redirect inventory is incomplete.** It is built from GitBook's sitemap
-  plus an inferred alias pattern. The live-site crawl, alias probe and Search
-  Console export have not landed — see
-  [Adding to the inventory](#adding-to-the-inventory) for how to merge them,
-  and [group 1](#group-1--while-gitbook-is-still-live) for the deadline.
-- **The `.md` URL spelling is inferred.** The 47 `.md` endpoint rows assert what
-  this site builds, not what GitBook served; nobody has fetched one. One
-  request settles it, and only while GitBook is live —
-  [group 1](#group-1--while-gitbook-is-still-live).
+- **The redirect inventory has no crawl behind it.** It is built from
+  GitBook's sitemap, the alias and history probes, and the Search Console
+  export (all of which have landed — see
+  [group 1](#group-1--while-gitbook-is-still-live)). A URL in none of those
+  sources would surface only in [the 404 watch](#watching-for-404s).
 - **No WYSIWYG editor.** Starlight pairs with git-backed CMSes such as
   [Keystatic](https://keystatic.com/) or [TinaCMS](https://tina.io/); neither
   is wired up.
-- **Analytics is wired but off.** It needs a Cloudflare Web Analytics site
-  token — see [Analytics](#analytics).
-- **Nobody has seen a real deployment of this site.** The Cloudflare Workers
-  project exists and `wrangler.jsonc` builds, but no preview has been served,
-  so every host-side behaviour — `_redirects`, `_headers`, the trailing-slash
-  status — is documented rather than observed. See
+- **Analytics is unverified.** The plan is Cloudflare's automatic injection,
+  which can only be checked once `docs.kiln.app` serves this site — see
+  [Analytics](#analytics).
+- **Production has not served this site yet.** A Workers preview has —
+  `_redirects`, the `.md` endpoints and the trailing-slash statuses were
+  observed there — but the `docs.kiln.app` custom domain is attached only at
+  cutover. See
   [Deploying to Cloudflare Workers](#deploying-to-cloudflare-workers).
 - **The GitBook converter is still here, and is meant to be deleted.**
   Reconciliation is up to date as of `origin/main` `2e4a884` — no GitBook page
@@ -1219,8 +1228,10 @@ redone.
       `scripts/build_integrations.mjs`).
 
 - [x] **Probe the `alias-generated` rows — done 2026-12-01.** Run against
-      live GitBook (with `probe_gitbook_redirects.sh`, which also probed 30
-      historical URLs mined from git history). Result: **only 3 of the 16 flat
+      live GitBook (with `ref/probe_gitbook_redirects.sh`, which also probed
+      30 historical URLs mined from git history; raw output in
+      `ref/gitbook_probe_2026-12-01.tsv`, including the 9 history URLs that
+      answered 404 and so have no row). Result: **only 3 of the 16 flat
       aliases exist** (`/docs/fine-tuning-guide`,
       `/docs/guide-train-a-reasoning-model`, `/docs/evaluations`), and all 3
       were pages' former URLs rather than a general GitBook alias feature.
@@ -1287,7 +1298,7 @@ redone.
 - [ ] **Capture the page baseline, if it is ever going to be captured.**
       `specs/projects/gitbook-to-starlight-migration/phase_plans/phase_1.md` is
       a self-contained brief for it: rendered text and a full-page screenshot
-      of all 46 pages. It never ran, because this environment cannot reach
+      of every page (46 when it was written, 48 now). It never ran, because this environment cannot reach
       the live docs site (`docs.kiln.tech` at the time, `docs.kiln.app` now).
       Page QA has been done without it — see
       [Page QA](#page-qa) — and the migration is not blocking on it, but it is
@@ -1347,21 +1358,22 @@ committed, and one confirmation.
         fix it.
 
       Then run the verification by hand against the Preview URL from that
-      comment — see [Verifying a deployment](#verifying-a-deployment). Record
-      the status the slashless-path step reports (301 or 308); it settles an
-      open question in
+      comment — see [Verifying a deployment](#verifying-a-deployment). Expect
+      301 at the slashless paths: a preview already showed 301 with the rule
+      and 307 without it, which settled the open question in
       `specs/projects/gitbook-to-starlight-migration/phase_plans/phase_4.md`.
 
 #### Group 3 — before the site becomes the public one
 
-- [ ] **Read the two descriptions nobody at Kiln wrote.**
+- [ ] **Read the three descriptions nobody at Kiln wrote.**
       `docs/structured-data-json.md` and `docs/keyboard-shortcuts.md` had none
-      in GitBook, so the copy in them is ours. Thirty seconds each.
+      in GitBook, and `docs/evals-and-specs/openenv.md` was added by hand with
+      a placeholder, so the copy in them is ours. Thirty seconds each.
 - [ ] ~~**Check the static-redirect rule cap against current Cloudflare
       docs.**~~ **Done, from the docs rather than the account.** Workers allows
       **2,000 static redirects plus 100 dynamic ones**, 2,100 in total, at
       1,000 characters per line. `MAX_RULES` in `scripts/build_redirects.py` is
-      2,000, which matches; we emit 89 static rules and no dynamic ones. The
+      2,000, which matches; we emit 105 static rules and no dynamic ones. The
       `_headers` cap was *not* confirmed for Workers — see
       [Machine-readable output](#machine-readable-output) — but the build's own
       guard stops at 90 and the corpus needs 47.
@@ -1609,7 +1621,7 @@ What each other answer would mean:
 | --- | --- |
 | **301** | Our rule ran. What we expect, and what transfers ranking. |
 | **302** | Our rule ran, during a deliberate [302 launch window](#if-it-goes-wrong-rolling-back). Fine *if* that window is open; otherwise check `redirects.csv`'s `status` column. |
-| **307** or **308** | **Our rule did not apply** — `html_handling` normalisation answered instead. The URL still resolves, so nothing looks broken, but the redirect is temporary and passes no ranking. Check `dist/_redirects` shipped. |
+| **307** | **Our rule did not apply** — `html_handling` normalisation answered instead. The URL still resolves, so nothing looks broken, but the redirect is temporary and passes no ranking. Check `dist/_redirects` shipped. |
 | **200** | A surprise, and a contradiction of documented behaviour: Workers says "redirects are always followed, regardless of whether or not an asset matches the incoming request". It would mean Cloudflare is serving the page at a URL that disagrees with its own canonical tag. The verifier fails on it too. |
 
 The first real deployment is still the thing that confirms the ordering on the
@@ -1762,9 +1774,9 @@ ranking signals on.
 
 **While a 302 window is open, `--refresh-csv` closes it.** The refresh
 rebuilds every generated row from `ref/` — `sitemap`, `alias-generated`,
-`structural` and `md-endpoint`, which today is 126 of the 135 — and writes
-them back at their default `301`. The 9 `manual` rows keep whatever status
-they are given, so a 302 window has to be closed on them by hand. Verified: a
+`structural` and `md-endpoint`, which today is 94 of the 153 — and writes
+them back at their default `301`. The other 59 (53 `manual`, 6 `alias`) keep
+whatever status they are given, so a 302 window has to be closed on them by hand. Verified: a
 CSV with all generated rows at `302` comes out of a refresh with them all at
 `301`. So running
 [the 404 fix](#watching-for-404s), whose step 2 is a refresh, reverts the whole
@@ -1782,11 +1794,11 @@ analytics beacon, or a rendering complaint on one page.
 
 ### Watching for 404s
 
-The redirect inventory is built from GitBook's sitemap plus an inferred alias
-pattern. If group 1's probes ran, the gaps are already closed and this is
-confirmation. If they did not, this is the only remaining instrument — and the
-gaps it finds are permanent, because the site that could have answered them is
-gone.
+The redirect inventory is built from GitBook's sitemap, group 1's alias and
+history probes, and the Search Console export, so the known gaps are closed and
+this is confirmation. It is also the only instrument left for a URL none of
+those sources knew — and a gap it finds is permanent, because the site that
+could have explained it is gone.
 
 **Where to look.** Search Console → Indexing → **Pages** → *Not found (404)*.
 The Pages report lags two to three days, so the first two days showing nothing
@@ -1839,8 +1851,9 @@ The reason it holds is not that nothing links to those URLs. It is that
 `_alias_rows` in `scripts/build_redirects.py` refuses to generate an alias that
 would shadow something: it skips a path `page_exists()` matches, and skips a
 leaf two nested pages both claim. Verified against the current data — no
-`alias-generated` `old_path` collides with a built page, with another row's
-`old_path`, or with any row's `new_path`.
+`alias-generated` `old_path` collided with a built page, with another row's
+`old_path`, or with any row's `new_path` (the probe has since settled every
+such row, so the CSV holds none today).
 
 **That guard runs at generation time, not at build time.** So a page added
 later at a path an existing alias row already claims would be shadowed by the

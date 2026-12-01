@@ -96,7 +96,7 @@ You can use your models outside of Kiln by calling Fireworks or OpenAI APIs with
 <figure><video controls playsinline style="width:100%;border-radius:8px;margin:1.5rem 0" src="/assets/Run720.mp4"></video><figcaption><p>Running some of our Fine Tuned Models (Llama 3.2 1b &amp; GPT 4o-mini)</p></figcaption></figure>
 
 :::note
-If a Fireworks fine tune gives you the error \`Model not found, inaccessible, and/or not deployed\`, it means that model was un-deployed by Fireworks. Opening the model in the "Fine Tune" tab of Kiln will trigger a re-deploy.
+If a Fireworks fine tune gives you the error `Model not found, inaccessible, and/or not deployed`, it means that model was un-deployed by Fireworks. Opening the model in the "Fine Tune" tab of Kiln will trigger a re-deploy.
 :::
 
 ### Step 6 \[Optional]: Training on your own Infrastructure

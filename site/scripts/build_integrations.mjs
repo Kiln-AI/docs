@@ -109,7 +109,7 @@ const MARKDOWN_GLOB_RULE = ['/*.md', ...MARKDOWN_HEADERS].join('\n');
  * The 100 is Pages' documented figure. **The Workers cap was not confirmed**
  * during the Pages-to-Workers retarget — `_redirects`' Workers caps were, and
  * are in site/README.md > Redirects. 90 is left as-is because it is
- * conservative either way: the corpus needs 46.
+ * conservative either way: the corpus needs 47.
  */
 export const MAX_HEADER_RULES = 90;
 
@@ -234,6 +234,57 @@ export function staleAnchorsStillStale({ entries, contentDir }) {
 							.join('\n') +
 						'\n',
 				);
+			},
+		},
+	};
+}
+
+/** System monospace fonts, tried in order once Geist Mono is unavailable. */
+export const MONO_FALLBACKS = [
+	'ui-monospace',
+	'SFMono-Regular',
+	'Menlo',
+	'Consolas',
+	'Liberation Mono',
+	'monospace',
+];
+
+/**
+ * Starlight plugin: give the theme's Geist Mono a monospace fallback.
+ *
+ * starlight-theme-black registers Geist Mono through Astro's font API without
+ * `fallbacks`, and Astro's default there is `sans-serif`. The code font stack
+ * comes out as `"Geist Mono-<hash>", sans-serif, ui-monospace, …`, and a
+ * generic family always matches, so whenever Geist Mono is not loaded yet (or
+ * at all) code renders proportional, and ASCII trees and aligned comments
+ * break. The family name carries a build hash, so CSS cannot restate the stack;
+ * the fallback has to be set on the font entry itself.
+ *
+ * Must be listed after starlightThemeBlack. The theme adds its font entries
+ * from an Astro integration it registers during Starlight's setup, and that
+ * runs after any integration in astro.config.mjs, so this registers its own
+ * integration the same way to run after the theme's.
+ */
+export function monoFontFallback({ cssVariable = '--font-geist-mono', fallbacks = MONO_FALLBACKS } = {}) {
+	return {
+		name: 'kiln-mono-font-fallback',
+		hooks: {
+			'config:setup'({ addIntegration }) {
+				addIntegration({
+					name: 'kiln-mono-font-fallback',
+					hooks: {
+						'astro:config:setup'({ config }) {
+							const font = (config.fonts ?? []).find((f) => f.cssVariable === cssVariable);
+							if (!font) {
+								throw new Error(
+									`monoFontFallback: no font registered as ${cssVariable}. ` +
+										'The theme may have renamed it; update the cssVariable here.',
+								);
+							}
+							font.fallbacks = fallbacks;
+						},
+					},
+				});
 			},
 		},
 	};

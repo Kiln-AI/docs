@@ -1111,18 +1111,17 @@ def copy_assets(ctx):
         print("  " + name)
 
 
-# The last commit that still carries the GitBook tree. Phase 3 deleted it, so
-# any later run has to restore it first, and the error below has to say so.
-# Spelled in full: the whole recovery path depends on it resolving.
-GITBOOK_TREE_COMMIT = "3e16f5af77fc0e0e27a6785ec78a5f6c1761a889"
-
-
 def require_gitbook_sources():
     """Fail with the recovery procedure, not a traceback, once the inputs are gone.
 
     Phase 3 deleted `.gitbook/`, `docs/`, `developers/` and `SUMMARY.md` from
     the working tree. Without this the first thing a reconciliation run hits is
     a bare FileNotFoundError out of build_asset_index().
+
+    The current GitBook tree lives on `origin/main`, which keeps moving while
+    GitBook is live, so the message names that branch rather than a pinned
+    commit: a pinned tree goes stale, and converting it silently reverts every
+    upstream edit made after it.
     """
     # Every input the run reads. `developers` earns its place as much as the
     # rest: it holds three pages, and without it the run converts 42 of 45 and
@@ -1131,24 +1130,39 @@ def require_gitbook_sources():
                if not os.path.exists(os.path.join(REPO, rel))]
     if not missing:
         return
+    script = os.path.abspath(__file__)
     raise SystemExit(
         "The GitBook source tree is not in this checkout (missing: %s).\n"
         "It was deleted once its content moved into site/src/content/docs.\n"
-        "Restore it into a worktree and convert from there:\n"
-        "    git worktree add /tmp/gitbook %s\n"
-        "    cp %s /tmp/gitbook/site/scripts/\n"
-        "    cd /tmp/gitbook/site && python3 scripts/gitbook_to_starlight.py --out /tmp/converted\n"
+        "Convert both origin/main (the current GitBook tree) and its merge-base\n"
+        "with this branch, each from its own worktree, from site/:\n"
+        "    scratch=$(mktemp -d)\n"
+        "    git fetch origin\n"
+        "    git worktree add \"$scratch/main\" origin/main\n"
+        "    git worktree add \"$scratch/base\" \"$(git merge-base HEAD origin/main)\"\n"
+        "    for end in main base; do\n"
+        "      mkdir -p \"$scratch/$end/site/scripts\"\n"
+        "      cp %s \"$scratch/$end/site/scripts/\"\n"
+        "      (cd \"$scratch/$end/site\" && python3 scripts/gitbook_to_starlight.py --out \"$scratch/out-$end\")\n"
+        "    done\n"
         "\n"
-        "The copy is not optional. The worktree is checked out at a commit that predates\n"
-        "this script, so without it you would run that older converter, which writes\n"
-        "<img src=\"/assets/NAME\"> for images that now live in site/src/assets -- a 404\n"
-        "nothing validates. This script cannot simply be run in place, either: it locates\n"
-        "the repo from its own path, so it would look right back here and fail again.\n"
+        "Then 3-way merge out-base -> out-main onto the committed pages with\n"
+        "`git merge-file`; never copy a conversion over a page, because many pages\n"
+        "carry hand edits no conversion reproduces. The full procedure, including\n"
+        "sidebar.json and the files no conversion touches, is in site/README.md\n"
+        "under \"The GitBook converter\".\n"
         "\n"
-        "Use a worktree rather than checking the old paths out into this one: a\n"
+        "The cp is not optional. The worktrees predate this script, so without it\n"
+        "you would run an older converter, which writes <img src=\"/assets/NAME\">\n"
+        "for images that now live in site/src/assets -- a 404 nothing validates.\n"
+        "This script cannot simply be run in place, either: it locates the repo\n"
+        "from its own path, so it would look right back here and fail again.\n"
+        "\n"
+        "Use worktrees rather than checking the old paths out into this one: a\n"
         "worktree cannot be committed back here by accident, and it cannot leave\n"
-        "half the GitBook tree behind for the next run to trip over."
-        % (", ".join(missing), GITBOOK_TREE_COMMIT, os.path.abspath(__file__)))
+        "half the GitBook tree behind for the next run to trip over. Remove them\n"
+        "afterwards: git worktree remove \"$scratch/main\" \"$scratch/base\""
+        % (", ".join(missing), script))
 
 
 def list_sources(sources):

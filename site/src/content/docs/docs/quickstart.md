@@ -61,7 +61,7 @@ Try our sample task for a quick exploration, or define your own custom task for 
 
 Our end to end demo walks you through all the major features of Kiln in a 20 minute video:
 
-<p align="center"><a href="/docs/end-to-end-project-demo/"><img src="/assets/Screenshot%202025-07-28%20at%2011.26.08%E2%80%AFAM.png" alt="Download button"></a></p>
+<p align="center"><a href="/docs/end-to-end-project-demo/"><img src="/assets/Screenshot%202025-07-28%20at%2011.26.08%E2%80%AFAM.png" alt="Watch the end-to-end project demo"></a></p>
 
 Our documents explain each feature, and how to use it:
 

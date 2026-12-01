@@ -920,12 +920,16 @@ class MissingSourcesTest(unittest.TestCase):
         message = str(raised.exception)
         self.assertIn(".gitbook/assets", message)
         self.assertIn("SUMMARY.md", message)
-        self.assertIn(G.GITBOOK_TREE_COMMIT, message)
-        self.assertIn("git worktree add", message)
+        # Both ends of the 3-way merge: the current tree and the merge-base.
+        # A pinned commit went stale once main moved, and converting a stale
+        # tree silently reverts upstream edits.
+        self.assertIn('git worktree add "$scratch/main" origin/main', message)
+        self.assertIn("git merge-base HEAD origin/main", message)
+        self.assertIn("git merge-file", message)
         # Without the copy the operator runs the converter the worktree is
         # checked out at, which predates this one and emits absolute /assets
         # URLs for images that now live in src/assets.
-        self.assertIn("cp %s /tmp/gitbook/site/scripts/" % os.path.abspath(G.__file__),
+        self.assertIn('cp %s "$scratch/$end/site/scripts/"' % os.path.abspath(G.__file__),
                       message)
         self.assertIn("docs", message)
 
@@ -966,10 +970,15 @@ class MissingSourcesTest(unittest.TestCase):
                 silenced(lambda: G.main(["--list"]))
         self.assertNotIn("git checkout", str(raised.exception))
 
-    def test_the_full_sha_is_recorded(self):
-        # An abbreviation can go ambiguous as the repo grows, and the whole
-        # recovery path depends on this commit resolving.
-        self.assertEqual(len(G.GITBOOK_TREE_COMMIT), 40)
+    def test_the_recovery_message_pins_no_commit(self):
+        # It used to name the last pre-deletion commit, whose GitBook tree
+        # predates main's later edits; following it reverted them silently.
+        self.assertFalse(hasattr(G, "GITBOOK_TREE_COMMIT"))
+        with fake_repo() as repo:
+            shutil.rmtree(repo / ".gitbook")
+            with self.assertRaises(SystemExit) as raised:
+                silenced(lambda: G.main(["--list"]))
+        self.assertNotIn("3e16f5a", str(raised.exception))
 
     def test_a_complete_checkout_is_accepted(self):
         with fake_repo():

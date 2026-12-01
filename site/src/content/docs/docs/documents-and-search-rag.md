@@ -219,7 +219,7 @@ Walk through these steps to identify and improve document extraction:
 
 Here is an example prompt if you know all documents are PDFs of blog posts:
 
-```
+```text wrap
 Only transcribe the blog title, subtitle, byline and blog post content.
 
 Ignore other elements of the page including headers, footers, and navigation elements.
@@ -229,7 +229,7 @@ Extract the blog data into markdown. Specify the post title as H1 (`#`) at the t
 
 Example for extracting invoices:
 
-````
+````text wrap
 You are extracting invoice PDFs. Only extract payee, payer, date, status, invoice number, and invoice line items. Disregard headers, footers, addresses, and decorative elements.
 
 Extract the invoice data into the following format:
