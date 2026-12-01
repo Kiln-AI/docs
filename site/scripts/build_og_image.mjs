@@ -31,7 +31,7 @@ export const HEIGHT = 630;
 
 const TITLE = 'Kiln AI';
 const TAGLINE = 'Rapid AI Prototyping and Dataset Collaboration Tool';
-const DOMAIN = 'docs.kiln.tech';
+const DOMAIN = 'docs.kiln.app';
 
 // Matches the theme: neutral-950 ground, neutral-50 text, gray-4 for secondary
 // text, and the accent from src/styles/custom.css.

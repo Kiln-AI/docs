@@ -19,7 +19,7 @@ import {
   srcAssetNames,
 } from '../src/lib/markdown-assets.mjs';
 
-const ORIGIN = 'https://docs.kiln.tech';
+const ORIGIN = 'https://docs.kiln.app';
 
 /** Stands in for the build's `src/assets` filename -> emitted URL map. */
 const BUILT = new Map([

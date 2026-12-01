@@ -36,7 +36,7 @@ which brought in four pages added upstream during the prototype work
 
 ## What "done" looks like
 
-- `docs.kiln.tech` serves the Starlight site from Cloudflare Pages
+- `docs.kiln.app` serves the Starlight site from Cloudflare Pages
 - Every URL that works today still works, or 301s to its new home
 - The repo is Astro-native: no transformer in the build path, no generated
   content gitignored

@@ -35,7 +35,13 @@ EXCLUSIONS_PATH = SITE_DIR / "ref" / "alias_exclusions.txt"
 CONTENT_DIR = SITE_DIR / "src" / "content" / "docs"
 PUBLIC_DIR = SITE_DIR / "public"
 
-LEGACY_ORIGIN = "docs.kiln.tech"
+# Hosts an absolute URL may name and still be one of ours. docs.kiln.app is
+# the live docs domain. docs.kiln.tech is kept because ref/legacy_sitemap.xml
+# is a snapshot captured from that host and cannot be re-captured (no egress),
+# so dropping it would stop the sitemap parsing at all. Accepting it costs
+# nothing: the .tech -> .app move is a Cloudflare rule outside this repo, and
+# every rule here is path-only, so no rule crosses domains either way.
+SELF_ORIGINS = ("docs.kiln.app", "docs.kiln.tech")
 
 CSV_HEADER = ["old_path", "new_path", "status", "source"]
 
@@ -145,8 +151,8 @@ class Annotations(NamedTuple):
 def canonical_path(url_or_path: str) -> str:
     """Reduce a sitemap URL or a bare path to the path we match on.
 
-    Absolute URLs are accepted only for the legacy origin — anything else is a
-    typo or a link off-site, and neither belongs in a redirect rule.
+    Absolute URLs are accepted only for our own docs hosts — anything else is
+    a typo or a link off-site, and neither belongs in a redirect rule.
     """
     value = url_or_path.strip()
     if not value:
@@ -162,9 +168,10 @@ def canonical_path(url_or_path: str) -> str:
 
     if "://" in value:
         parts = urlsplit(value)
-        if parts.hostname != LEGACY_ORIGIN:
+        if parts.hostname not in SELF_ORIGINS:
             raise RedirectError(
-                f"{value!r} is not on {LEGACY_ORIGIN}; redirect rules are path-only"
+                f"{value!r} is not on {' or '.join(SELF_ORIGINS)}; "
+                "redirect rules are path-only"
             )
         path = parts.path or "/"
         if parts.query or parts.fragment:
@@ -465,11 +472,16 @@ def check_slash_variants(rows: list[Row]) -> None:
 def target_exists(path: str, content_dir: Path, public_dir: Path) -> bool:
     """Will something be served at `path`?
 
-    Three ways for that to be true: a page in the content collection, a file
-    copied verbatim out of `public/`, or one of the root files an integration
-    generates at build time.
+    Four ways for that to be true: a page in the content collection, the
+    per-page `.md` endpoint `src/pages/[...slug].md.ts` serves beside each of
+    those pages, a file copied verbatim out of `public/`, or one of the root
+    files an integration generates at build time.
     """
     if page_exists(path, content_dir):
+        return True
+    if path.endswith(MD_ENDPOINT_SUFFIX) and page_exists(
+        path[: -len(MD_ENDPOINT_SUFFIX)], content_dir
+    ):
         return True
     if path in BUILD_EMITTED_TARGETS:
         return True

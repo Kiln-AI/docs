@@ -9,7 +9,7 @@ description: "Git, even if you've never used a terminal"
 </figure>
 
 :::note
-**Read our** [**technical deep dive on Kiln's automatic git sync**](https://kiln.tech/blog/git_backed_saas)
+**Read our** [**technical deep dive on Kiln's automatic git sync**](https://kiln.app/blog/git_backed_saas)
 :::
 
 Historically, there have been two methods of collaboration for data teams: Git or cloud services. Both had tradeoffs.

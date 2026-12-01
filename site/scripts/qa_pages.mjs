@@ -4,7 +4,8 @@
  *
  * Phase 1 of the migration was meant to capture the live GitBook site — its
  * rendered text and a screenshot of every page — so that per-page QA could be
- * a diff. That capture never ran here: egress to `docs.kiln.tech` is blocked.
+ * a diff. That capture never ran here: egress to the live docs host is
+ * blocked (`docs.kiln.app` today, `docs.kiln.tech` when phase 1 ran).
  * This is the substitute, and it answers a different question. A diff asks
  * "does this page still say and show what GitBook did"; this asks "is anything
  * on this page detectably wrong". The second is weaker, and it is mechanical,

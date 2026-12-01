@@ -117,24 +117,31 @@ class SitemapTest(unittest.TestCase):
 
 
 class CanonicalPathTest(unittest.TestCase):
+    def test_strips_the_live_origin(self):
+        self.assertEqual(B.canonical_path("https://docs.kiln.app/docs/a"), "/docs/a")
+
     def test_strips_the_legacy_origin(self):
+        """ref/legacy_sitemap.xml holds docs.kiln.tech URLs and cannot be
+        re-captured, so the old host has to keep parsing."""
         self.assertEqual(
             B.canonical_path("https://docs.kiln.tech/docs/a"), "/docs/a"
         )
 
     def test_bare_origin_becomes_root(self):
-        self.assertEqual(B.canonical_path("https://docs.kiln.tech"), "/")
+        self.assertEqual(B.canonical_path("https://docs.kiln.app"), "/")
 
     def test_collapses_wrapping_whitespace(self):
         self.assertEqual(
-            B.canonical_path("\n https://docs.kiln.tech/docs/a \n"), "/docs/a"
+            B.canonical_path("\n https://docs.kiln.app/docs/a \n"), "/docs/a"
         )
 
     def test_passes_a_bare_path_through(self):
         self.assertEqual(B.canonical_path("/docs/a/"), "/docs/a/")
 
     def test_rejects_a_foreign_origin(self):
-        with self.assertRaisesRegex(B.RedirectError, "not on docs.kiln.tech"):
+        with self.assertRaisesRegex(
+            B.RedirectError, "not on docs.kiln.app or docs.kiln.tech"
+        ):
             B.canonical_path("https://example.com/docs/a")
 
     def test_rejects_a_path_without_a_leading_slash(self):
@@ -147,7 +154,7 @@ class CanonicalPathTest(unittest.TestCase):
 
     def test_rejects_a_fragment_on_an_absolute_url(self):
         with self.assertRaisesRegex(B.RedirectError, "query or fragment"):
-            B.canonical_path("https://docs.kiln.tech/docs/a#heading")
+            B.canonical_path("https://docs.kiln.app/docs/a#heading")
 
     def test_rejects_a_protocol_relative_path(self):
         with self.assertRaisesRegex(B.RedirectError, "not a normalised path"):
@@ -401,6 +408,19 @@ class BuildRulesTest(unittest.TestCase):
         rows = rows_from(("/sitemap.xml", "/sitemap-index.xml", 301, "structural"))
         with content_tree("index.md") as tree, public_tree() as public:
             self.assertEqual(len(B.build_rules(rows, tree, public)), 1)
+
+    def test_target_may_be_the_md_endpoint_of_a_page(self):
+        """`src/pages/[...slug].md.ts` serves `/docs/a.md` for `/docs/a/`, so a
+        removed page's `.md` URL can be redirected to its replacement's."""
+        rows = rows_from(("/docs/old.md", "/docs/a.md", 301, "manual"))
+        with content_tree("index.md", "docs/a.md") as tree:
+            self.assertEqual(len(B.build_rules(rows, tree)), 1)
+
+    def test_md_endpoint_of_a_missing_page_is_not_a_target(self):
+        rows = rows_from(("/docs/old.md", "/docs/ghost.md", 301, "manual"))
+        with content_tree("index.md") as tree:
+            with self.assertRaisesRegex(B.RedirectError, "/docs/ghost.md"):
+                B.build_rules(rows, tree)
 
     def test_a_directory_in_public_is_not_a_target(self):
         rows = rows_from(("/a", "/assets/", 301, "manual"))

@@ -12,10 +12,64 @@ into the hand-maintained Starlight content. The second is demolition: delete
 `gitbook_to_starlight.py`, the `npm run convert` wiring, and any remaining
 migration-only scripts.
 
-**The first half turns out to be already done, and the second half should not
-happen yet.** Both conclusions are evidenced below.
+**The first half has been performed twice — the second time for real — and the
+second half should still not happen yet.** Both conclusions are evidenced
+below, newest first.
 
-### Why reconciliation is already complete
+### Reconciliation ran a second time, at `origin/main` `2e4a884`
+
+**The section below is the record of the first pass, and its conclusion that
+"nothing has landed on main since" was true of `722d4cd` only.** `main` has
+since moved by 15 commits (PRs #17-#19), touching 25 files, every one of them
+inside the GitBook tree this branch deleted. Those changes have now been
+brought across; the half of this phase that was "already done" was done again,
+by the documented procedure, and the conclusion about *deferring the deletion*
+of `gitbook_to_starlight.py` is what that second pass proves rather than
+assumes.
+
+What landed and what was done with it:
+
+- **19 pages modified.** Brought across by converting *both* ends — a worktree
+  at `origin/main` and a second one at the merge-base `722d4cd`, today's
+  transformer copied into each, `--out` to scratch directories — and 3-way
+  merging the base-to-main delta onto the committed pages with
+  `git merge-file`. That is the step the first pass did not need. Diffing
+  main's conversion straight against `src/content/docs` flags 26 pages,
+  because the phase 5/7 hand edits are in that diff too; converting the
+  merge-base as well is what separates main's changes from ours. 17 merged
+  without conflict. Two conflicted, both on a line adjacent to a phase 7
+  repair, and both were resolved by hand: `prompts.md` kept phase 7's
+  `/docs/prompts/prompt-generators/#prompt-generators` target while taking
+  main's new Harness Tuner bullet, and `tools-and-mcp/index.md` took main's
+  line whole — main had independently fixed the same broken
+  `app.gitbook.com` model-library link phase 7 fixed, so main's fix now
+  supersedes ours.
+- **2 pages added**, `docs/tasks.md` and `docs/harness-tuner.md`, from the
+  conversion of `origin/main`.
+- **1 page deleted**, `docs/prompts/automatic-prompt-optimizer.md`, replaced
+  upstream by the Harness Tuner page.
+- **Two pages are `.mdx`** and were merged into, not copied over, exactly as
+  `site/README.md` warns: `docs/optimizers.mdx` gained a Harness Tuner card and
+  main's prose and link edits, `docs/fine-tuning/index.mdx` its new tip text.
+  Neither converted `.md` was copied in, so neither card grid was lost.
+- **`sidebar.json` was regenerated** rather than hand-edited, by calling the
+  transformer's own `build_sidebar()` on main's `SUMMARY.md`. Doing the same
+  against the merge-base's `SUMMARY.md` reproduces the committed file byte for
+  byte, which is the check that the regeneration is the tool's output and not
+  an approximation.
+- **The landing page and the redirect inventory** needed hand edits that no
+  conversion produces: `src/content/docs/index.mdx` pointed a card at the
+  deleted page, and `redirects.csv` had four generated rows aimed at it. See
+  `site/redirects.csv` for the provenance of the rows that replaced them.
+- **`main` also added `.gitbook.yaml`**, which is GitBook-only config and was
+  not taken — but it carries a live redirect, which was ported into
+  `redirects.csv`.
+
+The deletion of the transformer stays deferred, now with a second piece of
+evidence: this pass is precisely the GitBook edit the deferral was reserved
+for, and it arrived after the first pass declared there would be no more.
+
+### Why reconciliation was complete at `722d4cd` (first pass)
 
 The implementation plan was written before `origin/main` was merged into this
 branch at `3e16f5a` ("Merge main into the Starlight branch before phase 3"),

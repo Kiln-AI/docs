@@ -1,4 +1,17 @@
 This XML file does not appear to have any style information associated with it. The document tree is shown below.
+
+NOTE, added after capture and not part of the snapshot: this is what GitBook
+served at docs.kiln.tech. The docs host has since moved to docs.kiln.app, with
+docs.kiln.tech redirecting to it via a Cloudflare rule outside this repo. The
+loc values below are deliberately left on the old host: this file is evidence
+of what was served, not configuration, and it cannot be re-captured from this
+environment, which has no egress. Only the paths are used - canonical_path() in
+scripts/build_redirects.py reduces each loc to its path and accepts either
+host. Everything from the urlset line down is the capture, untouched.
+
+Keep angle brackets out of this note: parse_sitemap() starts reading at the
+first element-looking token in the file, so a tag named here would be read as
+the start of the document.
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url>
 <loc>https://docs.kiln.tech</loc>

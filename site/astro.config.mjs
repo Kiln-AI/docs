@@ -17,7 +17,7 @@ import {
   STALE_ANCHORS_FILE,
 } from './scripts/stale_anchors.mjs';
 
-const SITE = 'https://docs.kiln.tech';
+const SITE = 'https://docs.kiln.app';
 
 /**
  * Cloudflare Web Analytics site token.
@@ -115,7 +115,7 @@ export default defineConfig({
         // ref/stale_anchors.txt are excused, page by page; anything else fails.
         starlightLinksValidator({
           exclude: staleAnchorExclusion(staleAnchors, CONTENT_DIR),
-          // An absolute https://docs.kiln.tech/... link inside the site sends a
+          // An absolute https://docs.kiln.app/... link inside the site sends a
           // preview deployment back to production, so require the root-relative
           // form rather than ignoring same-site links, which is the default.
           sameSitePolicy: 'error',
@@ -133,7 +133,7 @@ export default defineConfig({
           navLinks: [
             { label: 'Docs', link: '/docs/quickstart/' },
             { label: 'Developers', link: '/developers/python-library-quickstart/' },
-            { label: 'Download', link: 'https://kiln.tech' },
+            { label: 'Download', link: 'https://kiln.app' },
           ],
         }),
         // Replaces the llms.txt GitBook generated for us. Emits /llms.txt (an
@@ -143,7 +143,7 @@ export default defineConfig({
             'Kiln is a desktop app and Python library for fine-tuning, evals, synthetic data',
             'generation, and shipping AI systems. These docs cover both the app and the library.',
             '\n\nEvery page is also available as markdown at its own URL with a `.md` suffix,',
-            'for example <https://docs.kiln.tech/docs/quickstart.md>.',
+            'for example <https://docs.kiln.app/docs/quickstart.md>.',
           ].join(' '),
           optionalLinks: [
             {

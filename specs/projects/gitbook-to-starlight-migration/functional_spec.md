@@ -11,7 +11,7 @@ status: complete
 - Converting the GitBook markdown in this repo into hand-maintained Astro
   Starlight content, permanently
 - Preserving every publicly reachable URL, including historical ones
-- Production deployment on Cloudflare Pages at `docs.kiln.tech`
+- Production deployment on Cloudflare Pages at `docs.kiln.app`
 - Parity for features GitBook gives us today: search, `llms.txt`, per-page
   markdown, social preview images, analytics
 - Per-page visual QA against a baseline captured from the live GitBook site
@@ -181,14 +181,14 @@ These run in CI on pull requests and must pass before cutover:
   has no automatic equivalent. Once the repo is Astro-native this stops being a
   sync problem, since there is no longer a second source.
 - **DNS cutover goes wrong.** Deploy to a Cloudflare preview URL and validate
-  fully before pointing `docs.kiln.tech` at it. Keep GitBook running until the
+  fully before pointing `docs.kiln.app` at it. Keep GitBook running until the
   new site is confirmed good.
 - **Post-cutover 404 spike.** Watch Search Console; any spike means the
   redirect map has a gap.
 
 ## Success criteria
 
-- `docs.kiln.tech` serves the Starlight site
+- `docs.kiln.app` serves the Starlight site
 - Every inventoried URL returns 200, or 301s to a 200
 - CI enforces build + link checks
 - `llms.txt` published and linked

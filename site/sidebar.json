@@ -7,6 +7,10 @@
         "link": "/docs/quickstart/"
       },
       {
+        "label": "Tasks",
+        "link": "/docs/tasks/"
+      },
+      {
         "label": "Models and AI Providers",
         "link": "/docs/models-and-ai-providers/"
       },
@@ -17,6 +21,10 @@
       {
         "label": "Optimizers",
         "link": "/docs/optimizers/"
+      },
+      {
+        "label": "Kiln Harness Tuner",
+        "link": "/docs/harness-tuner/"
       },
       {
         "label": "Fine Tuning",
@@ -102,10 +110,6 @@
           {
             "label": "Overview",
             "link": "/docs/prompts/"
-          },
-          {
-            "label": "Automatic Prompt Optimizer",
-            "link": "/docs/prompts/automatic-prompt-optimizer/"
           },
           {
             "label": "Prompt Generators",

@@ -22,13 +22,13 @@ Kiln includes a complete platform for ensuring your tasks/models are of the high
 * Compare and benchmark your judges against human evals to find the best possible evaluator for your use case
 * Test a variety of different methods of running your task (prompts, models, fine-tunes) to find which perform best
 * Easily manage datasets for eval sets, golden sets, human ratings through our intuitive UI, including automatic synthetic data generation.
-* Generate evaluators automatically. Using your task definition we'll create an evaluator for your task's overall score and task requirements
+* Generate evals automatically: describe what to check, and the [Eval Builder](/docs/evals-and-specs/specifications/) writes the judge and the eval data
 * Utilize built-in eval templates for toxicity, bias, jailbreaking, and other common eval scenarios
 * Integrate evals with the rest of Kiln: use synthetic data generation to build eval sets, or use evals to evaluate fine-tunes
 * Optional: Python Library Usage
 
 :::tip
-New to evals? We suggest reading our blog post [Many Small Evals Beat One Big Eval](https://kiln.tech/blog/you_need_many_small_evals_for_ai_products), which walks you through how to setup eval tooling, and how to create an eval culture on your team.
+New to evals? We suggest reading our blog post [Many Small Evals Beat One Big Eval](https://kiln.app/blog/you_need_many_small_evals_for_ai_products), which walks you through how to setup eval tooling, and how to create an eval culture on your team.
 :::
 
 ### Video Guide
@@ -68,20 +68,19 @@ Working with Evals in Kiln is easy. We'll walk through the flow of creating your
 
 ### Creating an Eval
 
-From the "Evals" tab in Kiln's UI, you can easily create a new evaluator.
+From the "Evals" tab in Kiln's UI, click "Create Eval". Templates are listed under "LLM Judge Templates".
 
 #### Pick a Goal / Select a Template
 
 Kiln has a number of built-in templates to make it easy to get started.
 
 :::note
-We recommend starting with the "Overall Score and Task Requirements" template and "Issue" template for bugs.
+We recommend starting with the "Issue" template for bugs.
 :::
 
-* **Overall Score and Task Requirement Scores:** Generate scores for the requirements you set up when you created this task, plus an overall-score. These can be compared to human ratings from the dataset UI.
+* **Desired Behaviour:** specify an expected behaviour you want this task to exhibit.
 * **Kiln Issue Template**: evaluate an issue or bug you've seen in your task. You'll describe the issue and provide examples. Kiln will help generate synthetic data to reproduce the issue which can help you ensure your fix works. For advanced issues, Kiln can generate synthetic training data for fine-tuning a model to avoid this issue.
 * **Built-in Templates**: Kiln includes a number of common templates for evaluating AI systems. These include evaluator templates for measuring **toxicity, bias, maliciousness, factual correctness, and jailbreak susceptibility**.
-* **Custom Goal and Scores**: If the templates aren't a good fit, feel free to create your own Eval from scratch using the custom option. However, prefer the "issue" template where possible as it's integrated into synthetic data generation.
 
 Select a template, edit if desired, and save your eval.
 
@@ -104,7 +103,7 @@ An eval in Kiln has several datasets, each defining a subset of the items in you
 
 * **Test Dataset**: held-out data for measuring final quality. This is the data used when evaluating different methods of running your task, and the scores shown in the "Compare" view. Every eval needs one.
 * **Golden Dataset**: the data used when trying to find the best judge for this eval. These items have human ratings, so we can compare judges to human preference.
-* **Training Dataset** \[optional]: used by optimizers, such as the [automatic prompt optimizer](/docs/prompts/automatic-prompt-optimizer/).
+* **Training Dataset** \[optional]: used by optimizers, such as [Kiln Harness Tuner](/docs/harness-tuner/).
 * **Validation Dataset** \[optional]: also used by optimizers, to confirm a result generalizes beyond the data it was tuned on.
 
 This section will walk you through populating your eval datasets.
@@ -170,7 +169,7 @@ If your dataset items weren't automatically tagged for any reason, you can also 
 :::note
 **Training and Validation Sets**
 
-If you plan to use an optimizer like the [automatic prompt optimizer](/docs/prompts/automatic-prompt-optimizer/), add training and validation datasets too. Keeping them separate from your test dataset is what stops an optimizer from tuning against the same data you use to measure the result.
+If you plan to use an optimizer like [Kiln Harness Tuner](/docs/harness-tuner/), add training and validation datasets too. Keeping them separate from your test dataset is what stops an optimizer from tuning against the same data you use to measure the result.
 
 You can create these now, or generate them later — they're optional until an optimizer needs them.
 :::
@@ -358,7 +357,7 @@ At Kiln we believe if creating an eval takes less than 10 minutes, your team wil
 
 When evals become a habit instead of a chore, your AI system becomes dramatically more robust and your team moves faster.
 
-Read our ~~manifesto~~ [guide on how to setup evals for your team](https://kiln.tech/blog/you_need_many_small_evals_for_ai_products#setup-team-evals). It covers:
+Read our ~~manifesto~~ [guide on how to setup evals for your team](https://kiln.app/blog/you_need_many_small_evals_for_ai_products#setup-team-evals). It covers:
 
 * Many Small Evals Beat One Big Eval, Every Time
 * The Benefits of Many Small Evals
@@ -377,17 +376,19 @@ You can repeat the processes above to try new judges or run-methods. Through mor
 
 You can iterate by trying new prompts, more models, building custom fine-tuned models, or trying new state of the art models as they are released.
 
+To automate this search, use [Kiln Harness Tuner](/docs/harness-tuner/). It runs experiments on your prompts, tools, skills, model and settings, and uses your evals to measure each one.
+
 #### Expand your Dataset
 
 Your understanding of your model/product usually gets better over time. Consider adding data to your dataset over time (both test and golden). This can come from real users, bug reports, or new synthetic data that comes from a better understanding of the problem. As you add data, re-run both sub-evals (judge and run-method) to find the best judge and run-method for your task.
 
 #### Add New Evals
 
-You can always add additional evals to your Kiln project/task. Try some of our built-in templates like [issue evals](/docs/issues/), bias, toxicity, factual correctness, or jailbreak susceptibility — or create your own from scratch!
+You can always add additional evals to your Kiln project/task. Try some of our built-in templates like [issue evals](/docs/issues/), bias, toxicity, factual correctness, or jailbreak susceptibility, or describe your own with the [Eval Builder](/docs/evals-and-specs/specifications/)!
 
 Most commonly, you'll collect a list of ["Issue" evals](/docs/issues/) over time. This set of evals helps you work with confidence that new changes aren't regressing old issues.
 
-Read our blog [Many Small Evals Beat One Big Eval, Every Time](https://kiln.tech/blog/you_need_many_small_evals_for_ai_products) for a quality strategy that scales as your product and team grow.
+Read our blog [Many Small Evals Beat One Big Eval, Every Time](https://kiln.app/blog/you_need_many_small_evals_for_ai_products) for a quality strategy that scales as your product and team grow.
 
 ### Optional: Python Library Usage
 

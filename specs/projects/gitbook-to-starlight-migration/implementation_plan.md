@@ -8,6 +8,23 @@ Ordered by dependency. Phases 1 and 2 come first because they must happen
 while GitBook is still live; phase 9 must be last because it removes our
 ability to convert anything else.
 
+## The docs domain moved
+
+`docs.kiln.tech` → `docs.kiln.app`. The redirect between the two is a
+Cloudflare rule outside this repo and is already live; the paths did not
+change, so no redirect row in `site/redirects.csv` is affected and none of
+them crosses domains.
+
+Spec text was updated **only where it is an instruction someone will act on**
+— the cutover steps, the pre-cutover probes, the phase 1 brief, the
+Search Console and analytics actions. Text that *records* something is left
+naming `docs.kiln.tech` on purpose: the egress that was blocked at the time, a
+measurement of what the build then emitted, a quotation of code as it then
+read. Those are history, and rewriting them would make the record lie about
+what was observed. Where such a line differs from today's code, today's code
+is authoritative. `site/ref/legacy_sitemap.xml` is the same case and carries
+its own note.
+
 ## Where this stands
 
 Phases 2-7 are done. **Three checkboxes are open, and none of them is open
@@ -17,8 +34,8 @@ cannot provide, and each has a different closing condition:
 | Phase | Why it is open | What closes it |
 | --- | --- | --- |
 | **1. Capture the baseline** | Needs real Chrome and public internet; egress to `docs.kiln.tech` is blocked here. Never performed. | Nothing, now. It had to happen while GitBook was live and before phase 7 needed it, and neither is still true. Phase 7 was completed against a mechanical sweep instead — see `phase_plans/phase_7.md`. **It expires entirely at cutover step 8**; the parts still worth capturing are collected as group 1 of the pre-cutover checklist in `site/README.md`. |
-| **8. Cutover** | Every action needs credentials on an account nobody in this session holds — Cloudflare, the `kiln.tech` DNS zone, Search Console, GitBook billing — and each is irreversible. Deliberately not attempted; see `phase_plans/phase_8.md`. | A human following the cutover runbook in `site/README.md`. The phase's deliverable is that runbook, and it is finished. |
-| **9. Reconcile, then remove the transformer** | Reconciliation is **done and proven** (nothing landed on `main` after the freeze that is not already here). The deletion half is deliberately deferred, because phase 8 has not run and GitBook is still editable. | Cutover step 8. Once GitBook is decommissioned, delete `site/scripts/gitbook_to_starlight.py` and `site/scripts/test_gitbook_to_starlight.py`. Step 8 and the `Still to do` list in `site/README.md` both say so, so it is not reachable only from here. |
+| **8. Cutover** | Every action needs credentials on an account nobody in this session holds — Cloudflare, the `kiln.app` DNS zone, Search Console, GitBook billing — and each is irreversible. Deliberately not attempted; see `phase_plans/phase_8.md`. | A human following the cutover runbook in `site/README.md`. The phase's deliverable is that runbook, and it is finished. |
+| **9. Reconcile, then remove the transformer** | Reconciliation is **done and proven** as of `origin/main` `2e4a884`; it has now run twice (see `phase_plans/phase_9.md`). The deletion half is deliberately deferred, because phase 8 has not run and GitBook is still editable. | Cutover step 8. Once GitBook is decommissioned, delete `site/scripts/gitbook_to_starlight.py` and `site/scripts/test_gitbook_to_starlight.py`. Step 8 and the `Still to do` list in `site/README.md` both say so, so it is not reachable only from here. |
 
 Read together: **the project is complete up to the point where it needs
 credentials.** What is left is one human-operated cutover, plus a two-file
@@ -77,7 +94,7 @@ deletion that the cutover's own final step triggers.
   flag rather than reviewing all 45 by eye. Interactive polish of sidebar,
   header, and other chrome lands here.
 
-- [ ] **Phase 8: Cutover.** Point `docs.kiln.tech` at Cloudflare Pages. Verify
+- [ ] **Phase 8: Cutover.** Point `docs.kiln.app` at Cloudflare Pages. Verify
   redirects against production. Submit the new sitemap to Search Console and
   watch for 404 spikes. Keep GitBook running until the new site is confirmed
   good, then decommission it and cancel the subscription.

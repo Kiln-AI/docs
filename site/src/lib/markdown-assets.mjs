@@ -88,7 +88,7 @@ export class UnresolvedAssetError extends Error {}
  * @param {string} markdown raw page body
  * @param {(name: string) => string | undefined} resolveSrcAsset
  *   filename in `src/assets/` -> the URL path the build emits for it
- * @param {string} origin e.g. `https://docs.kiln.tech`, no trailing slash
+ * @param {string} origin e.g. `https://docs.kiln.app`, no trailing slash
  * @returns {string}
  */
 export function absolutizeAssetReferences(markdown, resolveSrcAsset, origin) {

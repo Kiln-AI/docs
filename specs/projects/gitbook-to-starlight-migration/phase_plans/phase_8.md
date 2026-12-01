@@ -7,7 +7,7 @@ status: draft
 ## Overview
 
 The implementation plan's scope for this phase is four outward-facing actions:
-point `docs.kiln.tech` at Cloudflare Pages, verify redirects against
+point `docs.kiln.app` at Cloudflare Pages, verify redirects against
 production, submit the sitemap to Search Console and watch for 404 spikes, then
 decommission GitBook and cancel the subscription.
 
@@ -111,7 +111,7 @@ be pasted:
 # the .md spelling: which candidate answers as markdown?
 for path in /docs/quickstart.md /docs/quickstart/index.md /docs/quickstart/; do
   curl -sS -o /dev/null -w "%{http_code} %{content_type} <- $path\n" \
-    "https://docs.kiln.tech$path"
+    "https://docs.kiln.app$path"
 done
 
 # all 17 slashless alias-generated paths, with where GitBook sent each one
@@ -119,7 +119,7 @@ awk -F, '$4=="alias-generated" && $1 !~ /\/$/ {print $1}' redirects.csv \
 | while read -r path; do
     printf '%s %s\n' "$path" \
       "$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' \
-           "https://docs.kiln.tech$path")"
+           "https://docs.kiln.app$path")"
   done | tee ref/alias_probe.txt
 ```
 
@@ -398,7 +398,7 @@ the checklist is on it by definition.
   finding, unchanged: the environment-name guess
   (`<project-name> (Preview)`) has no oracle short of a real payload, and a
   wrong guess looks exactly like a healthy skip.
-- **The current DNS record for `docs.kiln.tech`**, and whether `kiln.tech` is
+- **The current DNS record for `docs.kiln.app`**, and whether `kiln.app` is
   on Cloudflare. The runbook covers both cases; which one applies is unknown
   here, and the record's current value is the rollback anchor.
 - **Whether the custom domain must be detached before or after DNS is
@@ -418,7 +418,7 @@ For phase 9, and for whoever performs the cutover.
 - **This phase did not perform the cutover. The implementation-plan checkbox
   for phase 8 stays UNTICKED, and this plan stays at `status: draft`, until a
   human has actually completed the cutover.** That is not bookkeeping
-  pedantry: a ticked box is what a later agent reads as "`docs.kiln.tech`
+  pedantry: a ticked box is what a later agent reads as "`docs.kiln.app`
   serves Starlight and GitBook is gone", and acting on that while GitBook is
   still live would skip group 1 and destroy evidence that cannot be recovered.
 

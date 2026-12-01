@@ -111,7 +111,7 @@ You can customize:
 * Embeddings: specify the embedding model and embedding dimensions
 * Search Index / Vector Store: select the search index strategy including vector index, full-text search, or hybrid mode.
 
-Want to see more options here? Let us know on our [Discord](https://kiln.tech/discord)!
+Want to see more options here? Let us know on our [Discord](https://kiln.app/discord)!
 
 #### Processing Documents
 

@@ -20,7 +20,6 @@ old_path,new_path,status,source
 /docs/tools-and-mcp/code-tools,/docs/tools-and-mcp/code-tools/,301,sitemap
 /docs/tools-and-mcp/connect-to-existing-agents,/docs/tools-and-mcp/connect-to-existing-agents/,301,sitemap
 /docs/prompts,/docs/prompts/,301,sitemap
-/docs/prompts/automatic-prompt-optimizer,/docs/prompts/automatic-prompt-optimizer/,301,sitemap
 /docs/prompts/prompt-generators,/docs/prompts/prompt-generators/,301,sitemap
 /docs/documents-and-search-rag,/docs/documents-and-search-rag/,301,sitemap
 /docs/agents,/docs/agents/,301,sitemap
@@ -69,8 +68,6 @@ old_path,new_path,status,source
 /docs/code-tools/,/docs/tools-and-mcp/code-tools/,301,alias-generated
 /docs/connect-to-existing-agents,/docs/tools-and-mcp/connect-to-existing-agents/,301,alias-generated
 /docs/connect-to-existing-agents/,/docs/tools-and-mcp/connect-to-existing-agents/,301,alias-generated
-/docs/automatic-prompt-optimizer,/docs/prompts/automatic-prompt-optimizer/,301,alias-generated
-/docs/automatic-prompt-optimizer/,/docs/prompts/automatic-prompt-optimizer/,301,alias-generated
 /docs/prompt-generators,/docs/prompts/prompt-generators/,301,alias-generated
 /docs/prompt-generators/,/docs/prompts/prompt-generators/,301,alias-generated
 /docs/synthetic-data-guides,/docs/synthetic-data-generation/synthetic-data-guides/,301,alias-generated
@@ -104,7 +101,6 @@ old_path,new_path,status,source
 /docs/tools-and-mcp/code-tools.md,/docs/tools-and-mcp/code-tools.md,301,md-endpoint
 /docs/tools-and-mcp/connect-to-existing-agents.md,/docs/tools-and-mcp/connect-to-existing-agents.md,301,md-endpoint
 /docs/prompts.md,/docs/prompts.md,301,md-endpoint
-/docs/prompts/automatic-prompt-optimizer.md,/docs/prompts/automatic-prompt-optimizer.md,301,md-endpoint
 /docs/prompts/prompt-generators.md,/docs/prompts/prompt-generators.md,301,md-endpoint
 /docs/documents-and-search-rag.md,/docs/documents-and-search-rag.md,301,md-endpoint
 /docs/agents.md,/docs/agents.md,301,md-endpoint
@@ -129,3 +125,34 @@ old_path,new_path,status,source
 /developers/python-library-quickstart.md,/developers/python-library-quickstart.md,301,md-endpoint
 /developers/rest-api.md,/developers/rest-api.md,301,md-endpoint
 /developers/kiln-datamodel.md,/developers/kiln-datamodel.md,301,md-endpoint
+# manual rows below. Every row above is derived from ref/legacy_sitemap.xml,
+# which is a snapshot of what GitBook served before the pages below existed
+# and cannot be refreshed (no egress). These paths therefore live only in this
+# file: `--refresh-csv` preserves them and will not regenerate the rows they
+# replace.
+#
+# Two pages GitBook serves today that postdate the snapshot. Their slashless
+# GitBook URLs are real and indexable, so they need the same trailing-slash
+# rule the sitemap rows get, and their .md endpoints are listed so
+# verify_redirects.mjs proves both were built.
+/docs/tasks,/docs/tasks/,301,manual
+/docs/tasks.md,/docs/tasks.md,301,manual
+/docs/harness-tuner,/docs/harness-tuner/,301,manual
+/docs/harness-tuner.md,/docs/harness-tuner.md,301,manual
+#
+# docs/prompts/automatic-prompt-optimizer was deleted upstream and replaced by
+# the Harness Tuner page. GitBook redirects it today, via `.gitbook.yaml`:
+#
+#   redirects:
+#     docs/prompts/automatic-prompt-optimizer: docs/harness-tuner.md
+#
+# That is a live redirect, so it is ported here or the URL 404s after cutover.
+# These four rows displace the sitemap, alias-generated and md-endpoint rows
+# the generator used to emit for that page, all of which now point at a page
+# that no longer exists. The slashed variant is included because this site, on
+# `trailingSlash: 'always'`, used to serve it and now would not.
+/docs/prompts/automatic-prompt-optimizer,/docs/harness-tuner/,301,manual
+/docs/prompts/automatic-prompt-optimizer/,/docs/harness-tuner/,301,manual
+/docs/automatic-prompt-optimizer,/docs/harness-tuner/,301,manual
+/docs/automatic-prompt-optimizer/,/docs/harness-tuner/,301,manual
+/docs/prompts/automatic-prompt-optimizer.md,/docs/harness-tuner.md,301,manual

@@ -2,7 +2,7 @@
 
 **Run this in a session with a real browser and public internet access.** It
 cannot run in a network-restricted environment. It must run **while
-`docs.kiln.tech` is still served by GitBook** — every output here becomes
+`docs.kiln.app` is still served by GitBook** — every output here becomes
 impossible to obtain once GitBook is decommissioned.
 
 This brief is self-contained. You do not need context from the session that
@@ -47,7 +47,7 @@ One entry per URL requested, including ones that redirect or 404:
 ```json
 {
   "captured_at": "2026-08-22T00:00:00Z",
-  "origin": "https://docs.kiln.tech",
+  "origin": "https://docs.kiln.app",
   "entries": [
     {
       "url": "/docs/fine-tuning-guide",
@@ -78,13 +78,13 @@ Starlight (priority 2, not a launch blocker).
 Use four independent sources. Redundancy is the point — each finds URLs the
 others miss. Tag every URL with which source produced it.
 
-1. **`https://docs.kiln.tech/sitemap.xml`** — may be a sitemap index pointing
+1. **`https://docs.kiln.app/sitemap.xml`** — may be a sitemap index pointing
    at child sitemaps; follow them if so.
-2. **`https://docs.kiln.tech/llms.txt`** — GitBook publishes this as a complete
+2. **`https://docs.kiln.app/llms.txt`** — GitBook publishes this as a complete
    documentation index. It is likely the cleanest full page list, and we are
    recreating it later, so capture the file itself too.
 3. **A crawl.** Breadth-first from `/`, following same-origin links only, no
-   depth limit. Stay on `docs.kiln.tech`; do not follow out to `kiln.tech`,
+   depth limit. Stay on `docs.kiln.app`; do not follow out to `kiln.app`,
    GitHub, or Vimeo.
 4. **Google Search Console → Pages → indexed pages, exported.** *This is a
    human step — ask the user to export it.* It is the only source for
@@ -98,8 +98,8 @@ indexed by Google**. Confirmed example:
 
 | URL | Serves |
 | --- | --- |
-| `https://docs.kiln.tech/docs/fine-tuning/fine-tuning-guide` | the page |
-| `https://docs.kiln.tech/docs/fine-tuning-guide` | the same page |
+| `https://docs.kiln.app/docs/fine-tuning/fine-tuning-guide` | the page |
+| `https://docs.kiln.app/docs/fine-tuning-guide` | the same page |
 
 These aliases do not appear in `SUMMARY.md` and may not appear in the sitemap.
 For every nested URL discovered (paths with 3+ segments), probe the flattened

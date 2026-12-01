@@ -34,7 +34,7 @@ finishing them is a one-line change, and both are listed in
 
 | Item | What is done | What a human must do |
 | --- | --- | --- |
-| Cloudflare Web Analytics | The beacon `<script>` is built from `CLOUDFLARE_ANALYTICS_TOKEN` and injected through Starlight's `head` config. With no token the tag is not emitted, so nothing ships broken. | Create a Web Analytics site for `docs.kiln.tech` in the Cloudflare dashboard, copy its token, and set `CLOUDFLARE_ANALYTICS_TOKEN` as a Pages build environment variable (or paste it into the fallback constant at the top of `astro.config.mjs`). |
+| Cloudflare Web Analytics | The beacon `<script>` is built from `CLOUDFLARE_ANALYTICS_TOKEN` and injected through Starlight's `head` config. With no token the tag is not emitted, so nothing ships broken. | Create a Web Analytics site for `docs.kiln.app` in the Cloudflare dashboard, copy its token, and set `CLOUDFLARE_ANALYTICS_TOKEN` as a Pages build environment variable (or paste it into the fallback constant at the top of `astro.config.mjs`). |
 | Brand assets | `public/favicon.svg` and `public/og.png` exist, are wired up, and are visually consistent with the theme. They are typographic placeholders built from the site's own palette, not the Kiln brand mark — there is no Kiln logo anywhere in this repo or its history to derive one from. | Drop in the real logo. `favicon.svg` is a hand-editable file; `og.png` is regenerated with `npm run og`. |
 
 The favicon is the one place where "do nothing" was not an option: Starlight
@@ -178,7 +178,7 @@ nothing.
 
 **Decision:** `/sitemap.xml → /sitemap-index.xml 301`, as a `structural` row
 in `redirects.csv`. Google follows redirects when fetching a sitemap. Phase 8
-should submit `https://docs.kiln.tech/sitemap-index.xml` — the redirect exists
+should submit `https://docs.kiln.app/sitemap-index.xml` — the redirect exists
 for the URL Search Console already has on file, not as the address we hand it.
 
 This is the rule that finally needs phase 4's `validate_targets` widening:
@@ -370,7 +370,7 @@ a white "K". Renders at 16 px. Flagged as a placeholder in the README.
 
 1200×630, generated with `sharp` (already a dependency) from an SVG: the
 theme's dark background, "Kiln AI" in white, the site description beneath it
-in muted grey, an accent rule, and `docs.kiln.tech` in the corner. Wired as
+in muted grey, an accent rule, and `docs.kiln.app` in the corner. Wired as
 `npm run og`. The PNG is **committed** — the architecture calls for one static
 image, and the generator exists so it can be regenerated deliberately rather
 than on every build. Font availability differs between machines, so the script
@@ -572,12 +572,12 @@ New findings, on top of the phase 2, 3 and 4 lists later phases inherit.
   project; `CLOUDFLARE_ANALYTICS_TOKEN` should be set there at the same time,
   and phase 8 should confirm data is arriving before GitBook is cancelled.
 - **`/sitemap.xml` is a redirect, not a file.** Phase 8 should submit
-  `https://docs.kiln.tech/sitemap-index.xml` to Search Console. The redirect
+  `https://docs.kiln.app/sitemap-index.xml` to Search Console. The redirect
   exists for the URL Search Console already holds from GitBook.
 - **Phase 8, required before cutover: fetch one real `.md` URL from GitBook.**
   The `.md` endpoints reproduce a URL family nobody has probed — the decision
   is argued from the sitemap and the phase 1 brief, not from an observation of
-  the live site. `curl -sI https://docs.kiln.tech/docs/quickstart.md` settles
+  the live site. `curl -sI https://docs.kiln.app/docs/quickstart.md` settles
   the spelling in one request, and **this is the last moment it is physically
   possible**: once GitBook is decommissioned the evidence is gone permanently.
   If the spelling differs (`/docs/quickstart/index.md`, say), the fix is one

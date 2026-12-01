@@ -230,7 +230,7 @@ reproduced here.
 | `/llms.txt` | Index, in the [llmstxt.org](https://llmstxt.org/) shape: what this project is, plus links to the two full-text files. |
 | `/llms-full.txt` | Every page, concatenated. |
 | `/llms-small.txt` | The same with notes, tips and `<details>` blocks stripped. |
-| `/docs/quickstart.md` | One page's markdown, at its own URL plus `.md`. One route, `src/pages/[...slug].md.ts`, covers all 45. |
+| `/docs/quickstart.md` | One page's markdown, at its own URL plus `.md`. One route, `src/pages/[...slug].md.ts`, covers all 46. |
 | `/robots.txt` | Points crawlers at `sitemap-index.xml`. |
 
 **`Content-Type` comes from `dist/_headers`, not from the endpoint.** Astro's
@@ -248,7 +248,7 @@ rule `/*.md` (Cloudflare's `_headers` uses `_redirects`' matching, allows one
 splat, and documents `/*.jpg` as an example). Enumeration is the default only
 because it is generated from the files actually emitted, which proves the
 rules match the output instead of asserting a pattern. A hand-added
-`public/_headers` also fails the build rather than silently replacing all 45
+`public/_headers` also fails the build rather than silently replacing all 46
 rules; the error says how to merge them.
 
 The first three come from the
@@ -264,7 +264,7 @@ HTML page would satisfy "the URL still resolves" while handing an agent
 exactly the thing it asked not to get, so they are served for real. They are
 not in `sitemap.xml` — GitBook did not advertise them either — but they are in
 `redirects.csv` as identity rows, which is what makes `verify_redirects.mjs`
-check that all 45 were actually built.
+check that all 46 were actually built.
 
 The landing page has no `.md` form. It is a splash page whose body is JSX
 rather than prose, and the mechanical spelling would be `/.md`.
@@ -290,7 +290,7 @@ blob does not have, so the two files differ by that one byte. Their
 frontmatter differs by more: `src/lib/frontmatter.mjs` quotes every scalar
 (`title: "Evaluate RAG Accuracy: Q&A Evals"`), matching what
 `gitbook_to_starlight.py` writes into the content files, while the theme
-interpolates the title raw. Two of the 45 titles and descriptions contain YAML
+interpolates the title raw. Two of the 46 titles and descriptions contain YAML
 metacharacters, so the theme's blob is not parseable frontmatter for those
 pages. That is the theme's to fix; the endpoints are correct.
 
@@ -317,7 +317,7 @@ a "K" tile in the site's own palette, because there is no Kiln logo anywhere
 in this repo or its history. Dropping in the real brand assets is a file swap:
 `favicon.svg` is hand-editable, and the OG image's wording and colours are
 constants at the top of the generator. Starlight links `/favicon.svg` from
-every page whether or not it exists, so the placeholder is what stops 47 pages
+every page whether or not it exists, so the placeholder is what stops 48 pages
 404ing on it.
 
 ## Analytics
@@ -329,7 +329,7 @@ site ships without analytics rather than with a broken tag.
 
 To turn it on:
 
-1. Cloudflare dashboard, Web Analytics, add a site for `docs.kiln.tech`.
+1. Cloudflare dashboard, Web Analytics, add a site for `docs.kiln.app`.
 2. Copy the site token out of the snippet it shows you.
 3. In the Pages project, set `CLOUDFLARE_ANALYTICS_TOKEN` as a build
    environment variable (production and preview).
@@ -339,6 +339,23 @@ at the top of `astro.config.mjs`. Confirm afterwards that `beacon.min.js`
 appears in the built HTML — `grep -l cloudflareinsights dist/index.html`.
 
 ## Redirects
+
+**The docs host is `docs.kiln.app`.** It used to be `docs.kiln.tech`, and that
+name still resolves: `docs.kiln.tech` -> `docs.kiln.app` is a Cloudflare rule
+that lives **outside this repo**, and it already redirects today. So
+
+- every host named in this runbook, in `astro.config.mjs` and in the probe
+  commands below is `docs.kiln.app`. Probing the old name gets you a 301 for
+  every path, which tells you nothing about the path;
+- **no row in `redirects.csv` crosses domains.** Our rules are path-level, on
+  the new domain, and the old domain is somebody else's rule. A cross-domain
+  row here would duplicate it and could only disagree with it;
+- the paths did not change in the move, so every `old_path`/`new_path` in the
+  inventory is unaffected;
+- `ref/legacy_sitemap.xml` still names `docs.kiln.tech`, because it is a
+  snapshot of what that host served and is evidence rather than config. It is
+  not rewritten; `canonical_path` in `scripts/build_redirects.py` accepts both
+  hosts so the snapshot keeps parsing.
 
 Every URL GitBook served has to keep working. `redirects.csv` is the record of
 what those URLs are; `public/_redirects` is generated from it and read by
@@ -373,8 +390,8 @@ the `.md` endpoints were built. Note what that does and does not establish:
 GitBook is *recorded* as serving a markdown copy of every page, but nobody has
 fetched one, so `/docs/quickstart.md` is our reading of the spelling rather
 than an observed URL. These rows assert our build output, not GitBook's URL
-inventory — which is why the verifier's "176 paths" is 131 inventory paths
-plus 45 build-output assertions, not 176 old URLs.
+inventory — which is why the verifier's "182 paths" is 136 inventory paths
+plus 46 build-output assertions, not 182 old URLs.
 
 `/sitemap.xml` is a `structural` row because `@astrojs/sitemap` can only emit
 `sitemap-index.xml`; that is the URL to give Search Console, and the redirect
@@ -451,7 +468,7 @@ in `package.json`.** Callers pass only their oracle, because the floor has to
 move in step with the inventory and a floor only some callers pass has stopped
 being a floor.
 
-It is **176** today: 131 URLs from the inventory, plus 45 `md-endpoint`
+It is **182** today: 136 URLs from the inventory, plus 46 `.md` endpoint
 identity rows that assert our own build output rather than GitBook's.
 
 **It moves in both directions, and it moves in `package.json`.** Raise it when
@@ -503,9 +520,12 @@ them like this rather than rebuilding:
    the human-supplied rows (`alias`, `crawl`, `gsc`, `manual`) verbatim, prints
    what changed, and rewrites `public/_redirects`.
 
-   Today **every** row is a generated one, so "keeps every other row verbatim"
-   currently preserves nothing: a refresh rewrites all 130. That matters during
-   a deliberate 302 window — see
+   126 of the 135 rows are generated ones, so a refresh rewrites those and
+   preserves the 9 `manual` rows — the two pages that postdate the sitemap
+   snapshot and the five that replace the deleted Automatic Prompt Optimizer
+   page. That split is load-bearing: those rows cannot be derived from `ref/`,
+   so a generated source on any of them would mean a refresh deleted them. It
+   also matters during a deliberate 302 window — see
    [If it goes wrong](#if-it-goes-wrong-rolling-back).
 5. **Move the floor if the path count changed.** Step 3 removes rows, so a
    probe that disproves aliases drops the count below `--min-paths` and the
@@ -520,7 +540,7 @@ them like this rather than rebuilding:
 canonical tags, its internal links and `dist/sitemap-0.xml` all use them — so
 this records the choice rather than changing it, and gives the redirect targets
 something stable to point at. GitBook served the same paths without a trailing
-slash, which is what the 45 `sitemap` rows redirect.
+slash, which is what the 44 `sitemap` rules redirect.
 
 ## The GitBook converter
 
@@ -530,13 +550,23 @@ and `npm run build` are plain Astro commands, and there is no `npm run convert`
 — the only supported way to run this script is `--out`, by hand, from a
 worktree, as below.
 
-**Reconciliation is finished.** The content freeze was `1dde281`, and the
-GitBook pages that landed after it — the evals/judges edits from PR #15 — came
-across in the ordinary phase 3 conversion, because `origin/main` was merged into
-this branch at `3e16f5a` before that conversion ran. As of `origin/main`
-`722d4cd` the GitBook sources are bit-identical to the ones this content was
-built from, so there is no late page waiting to be copied in. Do not go looking
-for one.
+**Reconciliation is current as of `origin/main` `2e4a884`.** It has happened
+twice. The content freeze was `1dde281`, and the GitBook pages that landed
+after it — the evals/judges edits from PR #15 — came across in the ordinary
+phase 3 conversion, because `origin/main` was merged into this branch at
+`3e16f5a` before that conversion ran. Then `main` moved again, by 15 commits
+(PRs #17-#19: the v1.2.0 docs, the Harness Tuner replacing the Automatic
+Prompt Optimizer, and the `kiln.tech` → `kiln.app` marketing-link move), and
+those were brought across by the procedure below: a worktree at `origin/main`,
+this script copied in, `--out` to a scratch directory, and a second `--out` run
+against the merge-base `722d4cd` so that the base-to-main delta could be
+3-way merged onto the hand-edited pages instead of overwriting them. Diffing
+the converter's output straight against `src/content/docs` does **not** isolate
+what `main` changed, because 26 of the pages carry phase 5/7 hand edits as
+well; converting both ends and diffing those is what separates the two.
+
+As of `2e4a884` there is no late page waiting to be copied in. If `main` has
+not moved since, do not go looking for one.
 
 The script is kept for one reason: **GitBook is still live.** The cutover has
 not happened, so someone can still edit GitBook, and such an edit would arrive
@@ -555,15 +585,29 @@ and `SUMMARY.md` were deleted once their content moved here, so a run has to
 restore them first. Use a worktree, not `git checkout … -- <paths>`, so the
 restored tree cannot be committed back by accident:
 
-From `site/`, where the rest of this README leaves you:
+From `site/`, where the rest of this README leaves you. Use a scratch
+directory, never `~` and never a path inside the repo:
 
 ```sh
-# last commit carrying the GitBook tree
-git worktree add /tmp/gitbook 3e16f5af77fc0e0e27a6785ec78a5f6c1761a889
+scratch=$(mktemp -d)
+
+# `origin/main` carries the current GitBook tree. Fetch first: an older commit
+# carries an older tree, and converting that silently reverts upstream edits.
+git fetch origin
+git worktree add "$scratch/main" origin/main
+# origin/main has no site/ directory at all - it is this branch's addition -
+# so the directory the script expects to live in has to be made.
+mkdir -p "$scratch/main/site/scripts"
 # today's converter, not the one the worktree checked out
-cp scripts/gitbook_to_starlight.py /tmp/gitbook/site/scripts/
-cd /tmp/gitbook/site
-python3 scripts/gitbook_to_starlight.py --out /tmp/converted
+cp scripts/gitbook_to_starlight.py "$scratch/main/site/scripts/"
+(cd "$scratch/main/site" && python3 scripts/gitbook_to_starlight.py --out "$scratch/out")
+
+# And the same again at the merge-base, so main's changes can be told apart
+# from our hand edits. See below.
+git worktree add "$scratch/base" "$(git merge-base HEAD origin/main)"
+mkdir -p "$scratch/base/site/scripts"
+cp scripts/gitbook_to_starlight.py "$scratch/base/site/scripts/"
+(cd "$scratch/base/site" && python3 scripts/gitbook_to_starlight.py --out "$scratch/outbase")
 ```
 
 **Do not skip the `cp`.** The worktree is checked out at a commit that predates
@@ -572,6 +616,34 @@ this script, so the copy inside it is the older converter — it writes
 a 404 nothing validates, and it skips the image optimizer. The script cannot be
 run in place from this checkout either: it finds the repo from its own path, so
 it would look right back here and fail again.
+
+**Convert both ends, not just `main`.** `diff -r "$scratch/out" src/content/docs`
+is *not* the list of what upstream changed: 26 of these pages carry phase 5/7
+hand edits, so they differ from any conversion whether upstream touched them or
+not. `diff -r "$scratch/outbase" "$scratch/out"` is the upstream change, in
+converted form and nothing else. Apply it to the committed pages with a 3-way
+merge rather than by copying —
+
+```sh
+git merge-file "src/content/docs/$page" "$scratch/outbase/$page" "$scratch/out/$page"
+```
+
+— which takes upstream's edit and keeps ours, and leaves conflict markers on
+the lines where the two touch. Expect a conflict wherever upstream edited a
+line next to a phase 7 link repair; resolve those by hand, keeping the repaired
+target unless upstream has repaired it too.
+
+`sidebar.json` is not written by `--out`, and should be regenerated rather than
+hand-edited: call the converter's own `build_sidebar()` on the worktree's
+`SUMMARY.md`. Run it against the merge-base's `SUMMARY.md` first — it must
+reproduce the committed `sidebar.json` byte for byte (bar its missing trailing
+newline), which is how you know you are generating and not approximating.
+
+Three things no conversion produces, so check them by hand after: the landing
+page `src/content/docs/index.mdx`, which links pages by hand; `redirects.csv`,
+where a deleted page leaves generated rows pointing at a 404; and
+`.gitbook.yaml`, where a GitBook-side redirect has to be ported into
+`redirects.csv` or the URL 404s at cutover.
 
 The script prints this whole procedure if you forget it.
 
@@ -622,7 +694,7 @@ that is a hardlink to a source file keeps its own inode rather than being
 truncated, and a page appears whole or not at all.
 
 What is *not* checked is whether the target holds unrelated non-markdown
-content, so `--out ~` will happily scatter 45 pages across a home directory
+content, so `--out ~` will happily scatter 46 pages across a home directory
 that does not contain the checkout. Use a fresh directory outside the checkout —
 `mktemp -d` is the obvious choice.
 
@@ -689,13 +761,13 @@ Every build runs
 [starlight-links-validator](https://github.com/HiDeoo/starlight-links-validator)
 over the corpus and fails on a broken internal link or a `#anchor` that no
 heading answers. This is the gate the conversion needed most: it rewrote
-relative links across 45 pages, and a link that lands nowhere looks exactly
+relative links across 46 pages, and a link that lands nowhere looks exactly
 like one that works until someone clicks it.
 
 Two settings are not the defaults:
 
 - **`sameSitePolicy: 'error'`.** An internal link written as
-  `https://docs.kiln.tech/docs/quickstart/` would send a reader of a *preview*
+  `https://docs.kiln.app/docs/quickstart/` would send a reader of a *preview*
   deployment back to production, so absolute self-links are rejected in favour
   of the root-relative form. Stock behaviour is to ignore them.
 - **`exclude`**, built from `ref/stale_anchors.txt`.
@@ -755,7 +827,8 @@ npm run qa -- --browser --base-url https://<preview>.pages.dev
 `scripts/qa_pages.mjs` is the migration's substitute for a baseline. Phase 1 was
 meant to capture the live GitBook site — its rendered text and a screenshot of
 every page — so that per-page QA could be a diff; that capture never ran,
-because egress to `docs.kiln.tech` is blocked from the build environment. This
+because egress to the live docs site is blocked from the build environment
+(`docs.kiln.app` today; `docs.kiln.tech` when phase 1 tried). This
 asks a weaker but mechanical question instead: not "does this page still say
 what GitBook said", but **"is anything on this page detectably wrong"**.
 
@@ -871,7 +944,7 @@ than alongside it.
   Console export have not landed — see
   [Adding to the inventory](#adding-to-the-inventory) for how to merge them,
   and [group 1](#group-1--while-gitbook-is-still-live) for the deadline.
-- **The `.md` URL spelling is inferred.** The 45 `md-endpoint` rows assert what
+- **The `.md` URL spelling is inferred.** The 46 `.md` endpoint rows assert what
   this site builds, not what GitBook served; nobody has fetched one. One
   request settles it, and only while GitBook is live —
   [group 1](#group-1--while-gitbook-is-still-live).
@@ -885,14 +958,18 @@ than alongside it.
   real preview — see
   [Deploying to Cloudflare Pages](#deploying-to-cloudflare-pages).
 - **The GitBook converter is still here, and is meant to be deleted.**
-  Reconciliation is finished — no GitBook page is outstanding — but
-  `scripts/gitbook_to_starlight.py` and `scripts/test_gitbook_to_starlight.py`
-  are kept deliberately, because GitBook is still live and an edit made there
-  before decommissioning would need them. **Deleting them is the last step of
+  Reconciliation is up to date as of `origin/main` `2e4a884` — no GitBook page
+  is outstanding — but `scripts/gitbook_to_starlight.py` and
+  `scripts/test_gitbook_to_starlight.py` are kept deliberately, because GitBook
+  is still live and an edit made there before decommissioning would need them.
+  It has already happened once: 15 commits landed on `main` after the first
+  reconciliation declared there would be no more, and this tool is what brought
+  them across. **Deleting them is the last step of
   the project**, and it is gated on step 8 of the cutover, not on anything
   here — see [The GitBook converter](#the-gitbook-converter).
-- **The live-site baseline was never captured.** Egress to `docs.kiln.tech` is
-  blocked from this environment, so no page has been diffed — in text or in a
+- **The live-site baseline was never captured.** Egress to the live docs site
+  is blocked from this environment — `docs.kiln.app` now, `docs.kiln.tech` when
+  phase 1 tried — so no page has been diffed — in text or in a
   screenshot — against the GitBook original. The mechanical sweep in
   [Page QA](#page-qa) reduces what such a diff has to find; it does not replace
   it, and it cannot see content GitBook rendered that the markdown never
@@ -968,7 +1045,7 @@ says so.
 
 Read [Before cutover](#before-cutover-things-only-a-human-can-do) before
 [Cutover](#cutover). Part of it is only answerable while GitBook is still
-serving `docs.kiln.tech`, and stops being answerable forever the moment that
+serving `docs.kiln.app`, and stops being answerable forever the moment that
 space is deleted.
 
 ### Before cutover: things only a human can do
@@ -979,7 +1056,7 @@ then everything that needs the project to exist.
 
 #### Group 1 — while GitBook is still live
 
-**Everything in this group is a question only the live `docs.kiln.tech` can
+**Everything in this group is a question only the live `docs.kiln.app` can
 answer, and deleting the GitBook space destroys the answer permanently.** None
 of it depends on the Pages project or on DNS, so do it *now*, even if cutover
 is weeks away. Doing it early is also what makes the redirect map right *at*
@@ -996,14 +1073,14 @@ redone.
       ```sh
       for path in /docs/quickstart.md /docs/quickstart/index.md /docs/quickstart/; do
         curl -sS -o /dev/null -w "%{http_code} %{content_type} <- $path\n" \
-          "https://docs.kiln.tech$path"
+          "https://docs.kiln.app$path"
       done
       ```
 
       Want: `200 text/markdown` on the first. If a different candidate is the
       one that answers, the fix is one line in `src/pages/[...slug].md.ts` plus
       a `redirects.csv` refresh. If *none* answers as markdown, GitBook did not
-      serve this family at all and the 45 `md-endpoint` rows assert something
+      serve this family at all and the 46 `.md` endpoint rows assert something
       no one will ever request — harmless, but say so in the CSV rather than
       leaving the claim standing.
 
@@ -1016,7 +1093,7 @@ redone.
       | while read -r path; do
           printf '%s %s\n' "$path" \
             "$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' \
-                 "https://docs.kiln.tech$path")"
+                 "https://docs.kiln.app$path")"
         done | tee ref/alias_probe.txt
       ```
 
@@ -1037,7 +1114,7 @@ redone.
       under `/docs`:
 
       ```sh
-      curl -sS -o /dev/null -w '%{http_code}\n' https://docs.kiln.tech/fine-tuning-guide
+      curl -sS -o /dev/null -w '%{http_code}\n' https://docs.kiln.app/fine-tuning-guide
       ```
 
       A 200 there means a whole second family of live URLs is missing from the
@@ -1060,8 +1137,9 @@ redone.
 - [ ] **Capture the page baseline, if it is ever going to be captured.**
       `specs/projects/gitbook-to-starlight-migration/phase_plans/phase_1.md` is
       a self-contained brief for it: rendered text and a full-page screenshot
-      of all 45 pages. It never ran, because this environment cannot reach
-      `docs.kiln.tech`. Page QA has been done without it — see
+      of all 46 pages. It never ran, because this environment cannot reach
+      the live docs site (`docs.kiln.tech` at the time, `docs.kiln.app` now).
+      Page QA has been done without it — see
       [Page QA](#page-qa) — and the migration is not blocking on it, but it is
       the only thing that can ever answer "did this page lose something GitBook
       rendered that the markdown never contained". After decommission, that
@@ -1073,7 +1151,7 @@ redone.
       the settings in [Project settings](#project-settings). Nothing below can
       be checked until this exists.
 - [ ] **Set the Cloudflare Web Analytics token** while you are in the
-      dashboard. Create a Web Analytics site for `docs.kiln.tech`, then set
+      dashboard. Create a Web Analytics site for `docs.kiln.app`, then set
       `CLOUDFLARE_ANALYTICS_TOKEN` as a Pages build environment variable, on
       **both** production and preview. Without it the site deploys with no
       analytics at all — see [Analytics](#analytics).
@@ -1091,7 +1169,7 @@ redone.
 
       What to look for: a run in which "Verify a deployment" **executed its
       steps**, with "Every inventoried URL resolves on the deployment" showing
-      `176 paths` and green. Two ways it can be missing, with different fixes:
+      `182 paths` and green. Two ways it can be missing, with different fixes:
 
       - **No "Verify deployment" runs exist at all.** Cloudflare's GitHub App
         is not creating Deployments — re-authorize the Pages integration, and
@@ -1119,9 +1197,9 @@ redone.
       in GitBook, so the copy in them is ours. Thirty seconds each.
 - [ ] **Check the static-redirect rule cap against current Cloudflare docs.**
       `MAX_RULES` in `scripts/build_redirects.py` is 2,000, taken from the
-      architecture with a note to confirm it. We emit 84, so the margin is
+      architecture with a note to confirm it. We emit 88, so the margin is
       large and this is bookkeeping rather than risk.
-- [ ] **Write down the DNS record `docs.kiln.tech` has today** — type, name,
+- [ ] **Write down the DNS record `docs.kiln.app` has today** — type, name,
       target, proxy status, TTL — verbatim, somewhere you will still have it in
       a hurry. It is the only thing that gets you back to GitBook, and once
       Cloudflare has replaced it the previous value is not shown anywhere. See
@@ -1136,7 +1214,7 @@ redone.
 
 Then work through [Cutover](#cutover), which is the ordered procedure rather
 than a checklist. One thing to know before you start it: the sitemap to submit
-to Search Console is **`https://docs.kiln.tech/sitemap-index.xml`**, not
+to Search Console is **`https://docs.kiln.app/sitemap-index.xml`**, not
 `/sitemap.xml` — that one is a redirect kept for the URL Search Console already
 has on file.
 
@@ -1187,7 +1265,7 @@ proves:
 | `npm test` | The Python and JS suites: chain-flattening, duplicate detection, the redirect verifier's own logic, the QA detectors. |
 | `npm run redirects:check` | `public/_redirects` still matches `redirects.csv` — nobody hand-edited one without the other. |
 | `npm run build` | Builds, **and** every internal link resolves, the stale-anchor list is current, `dist/_headers` was written, and no unoptimized image original leaked into `dist/_astro`. |
-| `npm run verify:redirects -- --dist dist` | All 176 paths resolve when the rules in `dist/_redirects` are applied — offline, so this is about the rules, not the host. |
+| `npm run verify:redirects -- --dist dist` | All 182 paths resolve when the rules in `dist/_redirects` are applied — offline, so this is about the rules, not the host. |
 | `npm run qa` | No residual GitBook markup in the content sources. |
 
 This is the set CI runs on every PR, in the same order, **plus `npm run qa`** —
@@ -1229,7 +1307,7 @@ automatic trigger has no such trap: it checks out
 `github.event.deployment.sha`, the commit that was actually deployed.
 
 Or run the same checks locally, from `site/`, with `URL` set to the deployment
-you are checking — a `*.pages.dev` preview, or `https://docs.kiln.tech` once
+you are checking — a `*.pages.dev` preview, or `https://docs.kiln.app` once
 DNS has moved:
 
 ```sh
@@ -1278,7 +1356,7 @@ from step 4 on, see [If it goes wrong](#if-it-goes-wrong-rolling-back).
 3. **Deploy to preview and verify it**, per
    [Verifying a deployment](#verifying-a-deployment). Do not skip the manual
    look at the 404 page and search.
-4. **Add `docs.kiln.tech` as a custom domain** on the Pages project, and let it
+4. **Add `docs.kiln.app` as a custom domain** on the Pages project, and let it
    issue the certificate. If the `kiln.tech` zone is already on Cloudflare this
    also writes the DNS record, replacing whatever pointed at GitBook — which is
    why you wrote that record down first. If the zone is elsewhere, Cloudflare
@@ -1291,8 +1369,8 @@ from step 4 on, see [If it goes wrong](#if-it-goes-wrong-rolling-back).
 5. **Re-run the verification against production**, before telling anyone:
 
    ```sh
-   npm run verify:redirects -- --base-url https://docs.kiln.tech
-   npm run qa -- --browser --base-url https://docs.kiln.tech
+   npm run verify:redirects -- --base-url https://docs.kiln.app
+   npm run qa -- --browser --base-url https://docs.kiln.app
    ```
 
    No `--dist`. A rule that worked on `*.pages.dev` and not on the custom
@@ -1304,7 +1382,7 @@ from step 4 on, see [If it goes wrong](#if-it-goes-wrong-rolling-back).
    chromium` again first — see [The pre-cutover check](#the-pre-cutover-check).
    The redirect verifier is the one that gates the cutover; the sweep is the
    one that reads the pages.
-6. **Submit `https://docs.kiln.tech/sitemap-index.xml`** to Search Console,
+6. **Submit `https://docs.kiln.app/sitemap-index.xml`** to Search Console,
    then watch it — see [Watching for 404s](#watching-for-404s).
 7. **Confirm analytics is receiving data** before assuming the token is right.
    Cloudflare Web Analytics, not Search Console; give it an hour and a few real
@@ -1332,7 +1410,7 @@ Rollback is putting the old DNS record back. It works because step 8 has not
 happened — GitBook is still serving, and the only thing that changed is where
 the name points.
 
-1. **Remove `docs.kiln.tech` as a custom domain** on the Pages project first,
+1. **Remove `docs.kiln.app` as a custom domain** on the Pages project first,
    so Cloudflare stops claiming the hostname. Doing this before touching DNS is
    deliberate: with the domain still attached, Cloudflare may re-assert its own
    record, and a rollback that appears not to take is the worst thing to be
@@ -1345,8 +1423,8 @@ the name points.
 3. **Wait out the TTL.** This is the 60 seconds you set a day ahead, not the
    hour it may have been before.
 4. Confirm with a resolver you have not used yet — `curl -sSI
-   https://docs.kiln.tech/docs/quickstart` from a machine that has not visited
-   today, or `dig +short docs.kiln.tech @1.1.1.1`.
+   https://docs.kiln.app/docs/quickstart` from a machine that has not visited
+   today, or `dig +short docs.kiln.app @1.1.1.1`.
 
 **What rollback does not undo: the 301s already served.** A browser that
 followed one caches it, often until its cache is cleared, and will keep
@@ -1364,9 +1442,11 @@ ranking signals on.
 
 **While a 302 window is open, `--refresh-csv` closes it.** The refresh
 rebuilds every generated row from `ref/` — `sitemap`, `alias-generated`,
-`structural` and `md-endpoint`, which today is all 130 of them — and writes
-them back at their default `301`. Verified: a CSV with all 130 rows at `302`
-comes out of a refresh with all 130 at `301`. So running
+`structural` and `md-endpoint`, which today is 126 of the 135 — and writes
+them back at their default `301`. The 9 `manual` rows keep whatever status
+they are given, so a 302 window has to be closed on them by hand. Verified: a
+CSV with all generated rows at `302` comes out of a refresh with them all at
+`301`. So running
 [the 404 fix](#watching-for-404s), whose step 2 is a refresh, reverts the whole
 map to permanent redirects. It is loud about it (a `changed` line per
 row), but it is easy to scroll past when you are chasing a 404. Re-apply the
@@ -1393,7 +1473,7 @@ The Pages report lags two to three days, so the first two days showing nothing
 is not evidence of anything. Watch it for two weeks, then check again at 28
 days.
 
-**What counts as a spike.** Not the hit count — this is a 45-page docs site,
+**What counts as a spike.** Not the hit count — this is a 46-page docs site,
 and volumes are small enough that a raw count says nothing. Count **distinct
 paths**, and read them, because the two shapes of failure need different
 responses:
@@ -1401,7 +1481,7 @@ responses:
 | What you see | What it means | What to do |
 | --- | --- | --- |
 | A handful of distinct 404 paths, none of them in `redirects.csv` | The inventory has a gap: a live GitBook URL nobody knew about. Most likely a flat alias the pattern did not generate, or a historical URL that had already left the sitemap and was only ever in the Search Console export. | Add rows and ship forward — below. |
-| A 404 on a path that **is** in `redirects.csv` | Different problem, and a serious one: the rules are not being applied. `_redirects` did not ship, or Cloudflare is not reading it. | Run `npm run verify:redirects -- --base-url https://docs.kiln.tech`. If it fails broadly, this is a rollback case, not an inventory case. |
+| A 404 on a path that **is** in `redirects.csv` | Different problem, and a serious one: the rules are not being applied. `_redirects` did not ship, or Cloudflare is not reading it. | Run `npm run verify:redirects -- --base-url https://docs.kiln.app`. If it fails broadly, this is a rollback case, not an inventory case. |
 | Nothing new for a full reporting cycle after the last fix | Quiet. This is the condition step 8 waits for. | Decommission GitBook. |
 
 There is no acceptable floor above zero for the first row: every distinct path

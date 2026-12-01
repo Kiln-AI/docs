@@ -363,7 +363,7 @@ test('parseArgs rejects an unknown argument rather than ignoring it', () => {
 // there would print "no findings" for a site nothing had requested.
 test('parseArgs refuses --base-url without --browser rather than ignoring it', () => {
   assert.throws(
-    () => parseArgs(['--base-url', 'https://docs.kiln.tech']),
+    () => parseArgs(['--base-url', 'https://docs.kiln.app']),
     (error) => error instanceof QaError && /--browser/.test(error.message),
   );
   assert.equal(parseArgs(['--browser', '--base-url', 'https://x']).baseUrl, 'https://x');

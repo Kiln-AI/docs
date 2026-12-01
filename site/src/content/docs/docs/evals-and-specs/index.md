@@ -18,7 +18,7 @@ Kiln has two powerful ways to build evals that ensure your AI systems perform as
 * [Judge Types](/docs/evals-and-specs/judge-types/): all of Kiln's judge types, from LLM as Judge to deterministic checks, and how to pick between them
 * [LLM Judges](/docs/evals-and-specs/llm-judges/): grade output with a model and a rubric, including G-Eval and judge prompt guidance
 * [Code Judges](/docs/evals-and-specs/code-judges/): score an eval with a custom Python function, which can call tools and LLMs of its own
-* [Many Small Evals Beat One Big Eval](https://kiln.tech/blog/you_need_many_small_evals_for_ai_products): Blog post which walks through how to setup eval tooling, and how to create an eval culture on your team.
+* [Many Small Evals Beat One Big Eval](https://kiln.app/blog/you_need_many_small_evals_for_ai_products): Blog post which walks through how to setup eval tooling, and how to create an eval culture on your team.
 * [Evaluate RAG Accuracy](/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals/): Kiln can generate custom Q\&A evals which test your RAG with knowledge from your documents
 * [Evaluate Tool Use](/docs/evals-and-specs/evaluate-appropriate-tool-use/): ensure your agents are using the right tools, at the right time, with the right parameters with tool use evals
 * [Use Kiln Evals on External Agents](/docs/tools-and-mcp/connect-to-existing-agents/): If you've built agents in another platform, you can still evaluate them in Kiln using our MCP connectors.
