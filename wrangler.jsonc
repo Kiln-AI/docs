@@ -29,5 +29,8 @@
   // migration guide's pairing for `preview_urls`. Preview *builds* are a
   // dashboard setting on top of this: Settings > Build > Branch control.
   "previews": {},
-  "preview_urls": true
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "docs.kiln.app", "custom_domain": true }
+  ]
 }
