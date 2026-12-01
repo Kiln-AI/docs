@@ -90,14 +90,13 @@ const GENERATED_HEADER =
 const MARKDOWN_CONTENT_TYPE = 'Content-Type: text/markdown; charset=utf-8';
 
 /**
- * The `.md` copies duplicate every page's content, so keep them out of search
- * results. This matches GitBook, which sent the same header on its `.md` pages
- * (observed on live docs.kiln.app, 2026-12-01). One more header line in the
- * same rule, so it costs nothing against the rule cap below.
+ * Headers for every `.md` endpoint. Deliberately no `X-Robots-Tag: noindex`:
+ * the markdown copies are meant to be indexable, and search engines are left
+ * to choose between them and the HTML pages. GitBook did send noindex on its
+ * `.md` pages (observed on live docs.kiln.app, 2026-12-01); this differs on
+ * purpose.
  */
-const MARKDOWN_NOINDEX = 'X-Robots-Tag: noindex';
-
-const MARKDOWN_HEADERS = [MARKDOWN_CONTENT_TYPE, MARKDOWN_NOINDEX];
+const MARKDOWN_HEADERS = [MARKDOWN_CONTENT_TYPE];
 
 /** The one-rule alternative to enumerating, if the count ever nears the cap. */
 const MARKDOWN_GLOB_RULE = ['/*.md', ...MARKDOWN_HEADERS].join('\n');

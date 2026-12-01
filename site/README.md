@@ -1198,9 +1198,9 @@ redone.
 - [x] **Probe the `.md` URL spelling — done 2026-12-01.** Live GitBook
       answered `/docs/quickstart.md` with `200 text/markdown; charset=utf-8`,
       so our endpoints use GitBook's own spelling. GitBook also sent
-      `X-Robots-Tag: noindex` on it, keeping the markdown copies out of search
-      results; `scripts/build_integrations.mjs` now sends the same header on
-      every `.md` endpoint.
+      `X-Robots-Tag: noindex` on it; we deliberately do not, so the markdown
+      copies can be indexed (see `MARKDOWN_HEADERS` in
+      `scripts/build_integrations.mjs`).
 
 - [x] **Probe the `alias-generated` rows — done 2026-12-01.** Run against
       live GitBook (with `probe_gitbook_redirects.sh`, which also probed 30
