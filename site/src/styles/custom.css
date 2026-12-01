@@ -194,3 +194,39 @@ a.entry-link {
 .sl-markdown-content a.button:hover {
   opacity: 0.85;
 }
+
+/* Search dialog. starlight-theme-black's light grays are darker than the ones
+   Starlight's search was designed for (its gray-6, the dialog background, is
+   neutral-300), so the dialog came out mid grey with heavy borders. Inside the
+   dialog only, map them back to Starlight's intent: a near-white frame,
+   hairline borders, quiet tree lines. Pagefind also sets nearly everything
+   bold; titles, input and result count drop to medium, and excerpts are muted
+   with the match in full-strength text. (The clipped look itself was faux
+   bold: see themeFonts in scripts/build_integrations.mjs.) */
+:root[data-theme='light'] site-search dialog {
+  --sl-color-gray-3: oklch(70.8% 0 0); /* neutral-400: page icons */
+  --sl-color-gray-4: oklch(87% 0 0); /* neutral-300: tree lines */
+  --sl-color-gray-5: oklch(92.2% 0 0); /* neutral-200: borders */
+  --sl-color-gray-6: oklch(97% 0 0); /* neutral-100: dialog frame */
+}
+site-search dialog {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+#starlight__search .pagefind-ui__result-link {
+  font-weight: 500;
+}
+#starlight__search .pagefind-ui__result-excerpt {
+  color: var(--sl-color-gray-3);
+}
+#starlight__search .pagefind-ui__result-excerpt mark {
+  color: var(--sl-color-white);
+  font-weight: 500;
+}
+#starlight__search .pagefind-ui__search-input,
+#starlight__search .pagefind-ui__message {
+  font-weight: 500;
+}
+#starlight__search .pagefind-ui__search-input:focus-visible {
+  outline: none;
+}
