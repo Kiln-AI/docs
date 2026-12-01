@@ -109,9 +109,8 @@ export default defineConfig({
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/Kiln-AI/Kiln' },
       ],
-      // Starlight appends the page's path relative to this Astro project, not
-      // the repo, so the base URL has to carry the `site/` segment itself.
-      editLink: { baseUrl: 'https://github.com/Kiln-AI/docs/edit/main/site/' },
+      // No `editLink`: the docs repo is private, so an "Edit page" link would
+      // send readers to a GitHub 404.
       components: {
         // Adds the visible llms.txt link. starlight-theme-black overrides Head,
         // Hero, MobileMenuToggle, PageTitle, Pagination, Sidebar, SiteTitle and
