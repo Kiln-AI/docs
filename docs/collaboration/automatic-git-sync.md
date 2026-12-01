@@ -8,7 +8,7 @@ icon: github
 <figure><img src="../../.gitbook/assets/git_collab.png" alt=""><figcaption></figcaption></figure>
 
 {% hint style="info" %}
-**Read our** [**technical deep dive on Kiln's automatic git sync**](https://kiln.tech/blog/git_backed_saas)
+**Read our** [**technical deep dive on Kiln's automatic git sync**](https://kiln.app/blog/git_backed_saas)
 {% endhint %}
 
 Historically, there have been two methods of collaboration for data teams: Git or cloud services. Both had tradeoffs.

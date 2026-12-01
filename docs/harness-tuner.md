@@ -70,7 +70,7 @@ See [tuning your own task](https://github.com/Kiln-AI/harness-tuner/blob/main/do
 
 We can't optimize something unless we can measure it, so the heart of Harness Tuner is [Kiln Evals](evals-and-specs/). The better your evals are at assessing quality, the better the tuner will work. Some guidance:
 
-* [Create many small evals](https://kiln.tech/blog/you_need_many_small_evals_for_ai_products): it's typically easier to create several small evals focused on one area, than to try to create an all-encompassing eval.
+* [Create many small evals](https://kiln.app/blog/you_need_many_small_evals_for_ai_products): it's typically easier to create several small evals focused on one area, than to try to create an all-encompassing eval.
 * Use the [Kiln Eval Builder](evals-and-specs/specifications.md) to make better evals: it uses AI to refine your LLM-as-Judge for better alignment to human preference.
 * Set a default judge on every eval you want measured.
 
