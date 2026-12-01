@@ -61,22 +61,8 @@ a.entry-link {
   min-height: 2rem;
 }
 
-/* The theme renders the `.hero-image` box even when the hero has no image, and
-   on desktop that empty flex item plus the row gap pushes the title and actions
-   right of the content column. It marks image-less heroes by omitting
-   `data-has-image`, so hide the box exactly then. The theme also centers the
-   hero (`justify-content`/`align-items: center`), which only reads right with
-   an image beside the text; alone, the text block floats inward of the content
-   column below it, so align it to the start instead. Desktop only: below
-   1024px the theme stacks the hero as a centered full-width column, which
-   already lines up, and start-aligning it there stops the actions wrapping
-   and pushes the last one off a phone screen. */
-@media (min-width: 1024px) {
-  .hero:not([data-has-image]) {
-    justify-content: flex-start;
-    align-items: flex-start;
-  }
-}
+/* The theme renders the `.hero-image` box even when the hero has no image;
+   it marks image-less heroes by omitting `data-has-image`, so hide the box. */
 .hero:not([data-has-image]) .hero-image {
   display: none;
 }
