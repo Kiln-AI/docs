@@ -25,6 +25,22 @@ what was observed. Where such a line differs from today's code, today's code
 is authoritative. `site/ref/legacy_sitemap.xml` is the same case and carries
 its own note.
 
+## Hosting moved from Cloudflare Pages to Cloudflare Workers
+
+Cloudflare is folding Pages into Workers, so the site deploys as a Worker
+serving static assets (root `wrangler.jsonc`, Workers Builds) rather than as a
+Pages project. Nothing about the output changed: the same `dist/`, the same
+`_redirects` and `_headers` files, the same 25 MiB per-file limit. One
+behaviour was measured on a real Workers preview rather than inherited from
+the Pages docs: without a rule, a slashless path gets a 307 from
+`html_handling`, so the explicit slashless 301 rows are load-bearing.
+
+Same rule as the domain move: instructions now say Workers; text that records
+the original decision (the overview, the functional spec's goals, the phase 6
+entry) is amended in place where it is a goal, and left alone where it is
+history. `site/README.md` > "Deploying to Cloudflare Workers" is the operating
+procedure.
+
 ## Where this stands
 
 Phases 2-7 are done. **Three checkboxes are open, and none of them is open
@@ -85,7 +101,8 @@ deletion that the cutover's own final step triggers.
 
 - [x] **Phase 6: CI and deployment.** GitHub Actions running build and
   `starlight-links-validator` on PRs. Cloudflare Pages project, building from
-  `site/`, with preview deployments. Run `verify_redirects.mjs` against the
+  `site/`, with preview deployments (retargeted to Cloudflare Workers since;
+  see above). Run `verify_redirects.mjs` against the
   preview URL. Document the deploy and cutover process.
 
 - [x] **Phase 7: Page-by-page QA.** Work through all 45 pages against the
@@ -94,7 +111,7 @@ deletion that the cutover's own final step triggers.
   flag rather than reviewing all 45 by eye. Interactive polish of sidebar,
   header, and other chrome lands here.
 
-- [ ] **Phase 8: Cutover.** Point `docs.kiln.app` at Cloudflare Pages. Verify
+- [ ] **Phase 8: Cutover.** Point `docs.kiln.app` at the Cloudflare Worker. Verify
   redirects against production. Submit the new sitemap to Search Console and
   watch for 404 spikes. Keep GitBook running until the new site is confirmed
   good, then decommission it and cancel the subscription.

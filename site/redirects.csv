@@ -144,7 +144,8 @@ old_path,new_path,status,source
 /docs/evals-and-specs/openenv.md,/docs/evals-and-specs/openenv.md,301,manual
 # 2026-12-01: URLs GitBook served before a page moved. Found by mining origin/main's full git
 # history for renamed or deleted pages, then CONFIRMED against live GitBook (docs.kiln.app) with
-# probe_gitbook_redirects.sh: each answered a redirect to exactly this target. GitBook used 307;
+# ref/probe_gitbook_redirects.sh (raw output in ref/gitbook_probe_2026-12-01.tsv): each answered
+# a redirect to exactly this target. GitBook used 307;
 # these are 301 because the moves are permanent. History URLs that GitBook 404'd are not listed.
 /basics/collaboration,/docs/collaboration/,301,manual
 /basics/collaboration/,/docs/collaboration/,301,manual

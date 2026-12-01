@@ -3,14 +3,18 @@
 # `build_redirects.py --refresh-csv` generates a flat alias for every nested
 # page it finds in legacy_sitemap.xml, because GitBook serves some — but not
 # necessarily all — nested pages at a flattened path as well. Those rows are
-# marked `alias-generated` in redirects.csv: inferred from the pattern, never
-# requested against the live site, because this environment cannot reach it.
+# marked `alias-generated` in redirects.csv: inferred from the pattern until
+# someone requests them against live GitBook, which this environment cannot
+# reach. The 2026-12-01 probe (ref/gitbook_probe_2026-12-01.tsv) settled every
+# one that existed then: 3 promoted to `alias`, 13 listed below.
 #
 # Each alias produces TWO rows, one per slash form: `/docs/x` and `/docs/x/`.
 # The probe settles them separately, because it is the slashless form GitBook
 # actually serves and the slashed form is a second inference on top of it.
 #
-#   confirmed 200 -> edit that row in redirects.csv, changing its source from
+#   confirmed     -> GitBook redirected it (it answered 307 on 2026-12-01) and
+#                    its Location matches the row's new_path. Edit that row in
+#                    redirects.csv, changing its source from
 #                    `alias-generated` to `alias`. Refresh preserves it and
 #                    stops regenerating over it. Its slash sibling stays
 #                    `alias-generated` unless the probe confirmed it too —

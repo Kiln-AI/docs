@@ -115,15 +115,15 @@ old_path,new_path,status,source
 ### Generation
 
 `scripts/build_redirects.py` reads `redirects.csv` and emits
-`site/public/_redirects`, which Astro copies to `dist/` and Cloudflare Pages
-reads. Format is one rule per line: `/old /new 301`.
+`site/public/_redirects`, which Astro copies to `dist/` and Cloudflare Workers
+reads (originally Pages; same file format). Format is one rule per line: `/old /new 301`.
 
 Rules:
 - Skip rows where `old_path` equals `new_path`
 - Flatten chains: if A→B and B→C, emit A→C and B→C
 - Fail on duplicate `old_path` with conflicting targets
-- Cloudflare Pages caps static redirect rules (documented around 2,000 —
-  confirm against current docs). Our inventory is well under 200, so headroom
+- Cloudflare caps static redirect rules (Workers: 2,000 static plus 100
+  dynamic, confirmed against current docs). Our inventory is well under 200, so headroom
   is large, but the script should error rather than silently truncate.
 
 ### Inventory capture
@@ -181,10 +181,13 @@ Node is pinned to the `engines` floor already declared (>= 22.12).
 
 ## Deployment
 
-Cloudflare Pages, connected to the repo:
+Cloudflare Workers static assets, connected to the repo through Workers
+Builds. (Amended after phase 7: this was a Cloudflare Pages project until
+Cloudflare began folding Pages into Workers. Output and redirect behaviour are
+unchanged; see `site/README.md` > "Deploying to Cloudflare Workers".)
 
-- Build command: `cd site && npm run build`
-- Output directory: `site/dist`
+- Config: `wrangler.jsonc` at the repo root, serving `./site/dist`
+- Build command: `cd site && npm ci && npm run build`
 - Node version pinned in `.nvmrc` at the repo root — which is where Cloudflare
   looks, given the build command starts there — so CI and the deploy read one
   file. `NODE_VERSION` remains as a documented fallback. (Amended in phase 6;

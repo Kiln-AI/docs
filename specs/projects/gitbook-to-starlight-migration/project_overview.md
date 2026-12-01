@@ -7,7 +7,8 @@ status: complete
 ## What we're building
 
 Move the Kiln docs site off GitBook and onto the Astro Starlight prototype
-already built in `site/`, and take it to production on Cloudflare Pages.
+already built in `site/`, and take it to production on Cloudflare Workers
+(originally Cloudflare Pages, which Cloudflare is folding into Workers).
 
 GitBook works but costs a lot, and we want to own the stack: markdown in git,
 a static build, self-hosted. A proof of concept already exists on this branch
@@ -36,7 +37,7 @@ which brought in four pages added upstream during the prototype work
 
 ## What "done" looks like
 
-- `docs.kiln.app` serves the Starlight site from Cloudflare Pages
+- `docs.kiln.app` serves the Starlight site from Cloudflare Workers
 - Every URL that works today still works, or 301s to its new home
 - The repo is Astro-native: no transformer in the build path, no generated
   content gitignored

@@ -1,0 +1,71 @@
+# probe_gitbook_redirects base=https://docs.kiln.app date=2026-12-01T16:38:30Z
+# RESULT<TAB>tag<TAB>path<TAB>status1<TAB>location1<TAB>final_status<TAB>final_url<TAB>final_title<TAB>flag
+RESULT  control /docs/zz-probe-control-15452-7483       404             404     https://docs.kiln.app/docs/zz-probe-control-15452-7483          NOT-FOUND
+# control: final_status=404 title=''
+# NOTE: control returned no <title>; soft-404 detection falls back to 'not found'/'404' in the title and redirect-to-home
+RESULT  positive        /docs/quickstart        200             200     https://docs.kiln.app/docs/quickstart   Quickstart | Kiln AI Docs       OK
+RESULT  history /SUMMARY        307     https://docs.kiln.app/summary   404     https://docs.kiln.app/summary           NOT-FOUND
+RESULT  history /basics/collaboration   307     https://docs.kiln.app/docs/collaboration        200     https://docs.kiln.app/docs/collaboration        Collaboration | Kiln AI Docs    REDIRECT
+RESULT  history /basics/editor  404             404     https://docs.kiln.app/basics/editor             NOT-FOUND
+RESULT  history /basics/fine-tuning-guide       307     https://docs.kiln.app/docs/fine-tuning/fine-tuning-guide        200     https://docs.kiln.app/docs/fine-tuning/fine-tuning-guide        Fine Tuning Guide | Kiln AI Docs        REDIRECT
+RESULT  history /basics/images-and-media        404             404     https://docs.kiln.app/basics/images-and-media           NOT-FOUND
+RESULT  history /basics/integrations    404             404     https://docs.kiln.app/basics/integrations               NOT-FOUND
+RESULT  history /basics/interactive-blocks      404             404     https://docs.kiln.app/basics/interactive-blocks         NOT-FOUND
+RESULT  history /basics/markdown        404             404     https://docs.kiln.app/basics/markdown           NOT-FOUND
+RESULT  history /basics/models-and-ai-providers 307     https://docs.kiln.app/docs/models-and-ai-providers      200     https://docs.kiln.app/docs/models-and-ai-providers      Models and AI Providers | Kiln AI Docs  REDIRECT
+RESULT  history /basics/openapi 404             404     https://docs.kiln.app/basics/openapi            NOT-FOUND
+RESULT  history /basics/organizing-datasets     307     https://docs.kiln.app/docs/organizing-datasets  200     https://docs.kiln.app/docs/organizing-datasets  Organizing Datasets | Kiln AI Docs      REDIRECT
+RESULT  history /basics/privacy 307     https://docs.kiln.app/docs/privacy      200     https://docs.kiln.app/docs/privacy      Privacy | Kiln AI Docs  REDIRECT
+RESULT  history /basics/rest-api        307     https://docs.kiln.app/developers/rest-api       200     https://docs.kiln.app/developers/rest-api       Rest API | Kiln AI Docs REDIRECT
+RESULT  history /basics/reviewing-and-rating-data       307     https://docs.kiln.app/docs/reviewing-and-rating 200     https://docs.kiln.app/docs/reviewing-and-ratingReviewing and Rating | Kiln AI Docs      REDIRECT
+RESULT  history /basics/synthetic-data-generation       307     https://docs.kiln.app/docs/synthetic-data-generation    200     https://docs.kiln.app/docs/synthetic-data-generation    Synthetic Data Generation | Kiln AI Docs        REDIRECT
+RESULT  history /docs/documents-and-search-rag/evaluating-rag-with-q-and-a-data-gen     307     https://docs.kiln.app/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals  200     https://docs.kiln.app/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals  Evaluate RAG Accuracy: Q&amp;A Evals | Kiln AI Docs     REDIRECT
+RESULT  history /docs/evaluations/evaluate-appropriate-tool-use 307     https://docs.kiln.app/docs/evals-and-specs/evaluate-appropriate-tool-use        200     https://docs.kiln.app/docs/evals-and-specs/evaluate-appropriate-tool-use        Evaluate Appropriate Tool Use | Kiln AI Docs    REDIRECT
+RESULT  history /docs/evaluations/evaluate-rag-accuracy-q-and-a-evals   307     https://docs.kiln.app/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals  200    https://docs.kiln.app/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals   Evaluate RAG Accuracy: Q&amp;A Evals | Kiln AI Docs     REDIRECT
+RESULT  history /docs/evaluations/evaluate-search-rag-with-q-and-a-data 307     https://docs.kiln.app/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals  200    https://docs.kiln.app/docs/evals-and-specs/evaluate-rag-accuracy-q-and-a-evals   Evaluate RAG Accuracy: Q&amp;A Evals | Kiln AI Docs     REDIRECT
+RESULT  history /docs/evaluators        307     https://docs.kiln.app/docs/evals-and-specs/evaluations  200     https://docs.kiln.app/docs/evals-and-specs/evaluations Evaluations | Kiln AI Docs       REDIRECT
+RESULT  history /docs/guide-train-your-own-reasoning-model      307     https://docs.kiln.app/docs/fine-tuning/guide-train-a-reasoning-model    200     https://docs.kiln.app/docs/fine-tuning/guide-train-a-reasoning-model    Train a Reasoning Model | Kiln AI Docs  REDIRECT
+RESULT  history /docs/kiln-datamodel    307     https://docs.kiln.app/developers/kiln-datamodel 200     https://docs.kiln.app/developers/kiln-datamodel Kiln Data Model | Kiln AI Docs  REDIRECT
+RESULT  history /docs/multi-turn-tasks  404             404     https://docs.kiln.app/docs/multi-turn-tasks             NOT-FOUND
+RESULT  history /docs/python-library-quickstart 307     https://docs.kiln.app/developers/python-library-quickstart      200     https://docs.kiln.app/developers/python-library-quickstart      Python Library Setup | Kiln AI Docs     REDIRECT
+RESULT  history /docs/reasoning-thinking-and-chain-of-thought   307     https://docs.kiln.app/docs/reasoning-and-chain-of-thought       200     https://docs.kiln.app/docs/reasoning-and-chain-of-thought       Reasoning &amp; Chain of Thought | Kiln AI Docs REDIRECT
+RESULT  history /docs/rest-api  307     https://docs.kiln.app/developers/rest-api       200     https://docs.kiln.app/developers/rest-api       Rest API | Kiln AI DocsREDIRECT
+RESULT  history /docs/tools-and-mcp/running-tools-as-tasks      307     https://docs.kiln.app/docs/tools-and-mcp/connect-to-existing-agents     200     https://docs.kiln.app/docs/tools-and-mcp/connect-to-existing-agents     Connect to Existing Agents | Kiln AI Docs       REDIRECT
+RESULT  history /getting-started/publish-your-docs      404             404     https://docs.kiln.app/getting-started/publish-your-docs         NOT-FOUND
+RESULT  history /getting-started/python-library-quickstart      307     https://docs.kiln.app/developers/python-library-quickstart      200     https://docs.kiln.app/developers/python-library-quickstart      Python Library Setup | Kiln AI Docs     REDIRECT
+RESULT  history /getting-started/quickstart     307     https://docs.kiln.app/docs/quickstart   200     https://docs.kiln.app/docs/quickstart   Quickstart | Kiln AI Docs       REDIRECT
+RESULT  alias-generated /docs/fine-tuning-guide 307     https://docs.kiln.app/docs/fine-tuning/fine-tuning-guide        200     https://docs.kiln.app/docs/fine-tuning/fine-tuning-guide        Fine Tuning Guide | Kiln AI Docs        REDIRECT
+RESULT  alias-generated /docs/fine-tuning-guide/        308     https://docs.kiln.app/docs/fine-tuning-guide    200     https://docs.kiln.app/docs/fine-tuning/fine-tuning-guide        Fine Tuning Guide | Kiln AI Docs        REDIRECT
+RESULT  alias-generated /docs/guide-train-a-reasoning-model     307     https://docs.kiln.app/docs/fine-tuning/guide-train-a-reasoning-model    200     https://docs.kiln.app/docs/fine-tuning/guide-train-a-reasoning-model    Train a Reasoning Model | Kiln AI Docs  REDIRECT
+RESULT  alias-generated /docs/guide-train-a-reasoning-model/    308     https://docs.kiln.app/docs/guide-train-a-reasoning-model        200     https://docs.kiln.app/docs/fine-tuning/guide-train-a-reasoning-model    Train a Reasoning Model | Kiln AI Docs  REDIRECT
+RESULT  alias-generated /docs/fine-tuning-for-tool-use  404             404     https://docs.kiln.app/docs/fine-tuning-for-tool-use             NOT-FOUND
+RESULT  alias-generated /docs/fine-tuning-for-tool-use/ 308     https://docs.kiln.app/docs/fine-tuning-for-tool-use     404     https://docs.kiln.app/docs/fine-tuning-for-tool-use             NOT-FOUND
+RESULT  alias-generated /docs/evaluations       307     https://docs.kiln.app/docs/evals-and-specs/evaluations  200     https://docs.kiln.app/docs/evals-and-specs/evaluations  Evaluations | Kiln AI Docs      REDIRECT
+RESULT  alias-generated /docs/evaluations/      308     https://docs.kiln.app/docs/evaluations  200     https://docs.kiln.app/docs/evals-and-specs/evaluations  Evaluations | Kiln AI Docs      REDIRECT
+RESULT  alias-generated /docs/specifications    404             404     https://docs.kiln.app/docs/specifications               NOT-FOUND
+RESULT  alias-generated /docs/specifications/   308     https://docs.kiln.app/docs/specifications       404     https://docs.kiln.app/docs/specifications              NOT-FOUND
+RESULT  alias-generated /docs/judge-types       404             404     https://docs.kiln.app/docs/judge-types          NOT-FOUND
+RESULT  alias-generated /docs/judge-types/      308     https://docs.kiln.app/docs/judge-types  404     https://docs.kiln.app/docs/judge-types          NOT-FOUND
+RESULT  alias-generated /docs/llm-judges        404             404     https://docs.kiln.app/docs/llm-judges           NOT-FOUND
+RESULT  alias-generated /docs/llm-judges/       308     https://docs.kiln.app/docs/llm-judges   404     https://docs.kiln.app/docs/llm-judges           NOT-FOUND
+RESULT  alias-generated /docs/code-judges       404             404     https://docs.kiln.app/docs/code-judges          NOT-FOUND
+RESULT  alias-generated /docs/code-judges/      308     https://docs.kiln.app/docs/code-judges  404     https://docs.kiln.app/docs/code-judges          NOT-FOUND
+RESULT  alias-generated /docs/evaluate-rag-accuracy-q-and-a-evals       404             404     https://docs.kiln.app/docs/evaluate-rag-accuracy-q-and-a-evals         NOT-FOUND
+RESULT  alias-generated /docs/evaluate-rag-accuracy-q-and-a-evals/      308     https://docs.kiln.app/docs/evaluate-rag-accuracy-q-and-a-evals  404     https://docs.kiln.app/docs/evaluate-rag-accuracy-q-and-a-evals          NOT-FOUND
+RESULT  alias-generated /docs/evaluate-appropriate-tool-use     404             404     https://docs.kiln.app/docs/evaluate-appropriate-tool-use                NOT-FOUND
+RESULT  alias-generated /docs/evaluate-appropriate-tool-use/    308     https://docs.kiln.app/docs/evaluate-appropriate-tool-use        404     https://docs.kiln.app/docs/evaluate-appropriate-tool-use                NOT-FOUND
+RESULT  alias-generated /docs/code-tools        404             404     https://docs.kiln.app/docs/code-tools           NOT-FOUND
+RESULT  alias-generated /docs/code-tools/       308     https://docs.kiln.app/docs/code-tools   404     https://docs.kiln.app/docs/code-tools           NOT-FOUND
+RESULT  alias-generated /docs/connect-to-existing-agents        404             404     https://docs.kiln.app/docs/connect-to-existing-agents           NOT-FOUND
+RESULT  alias-generated /docs/connect-to-existing-agents/       308     https://docs.kiln.app/docs/connect-to-existing-agents   404     https://docs.kiln.app/docs/connect-to-existing-agents           NOT-FOUND
+RESULT  alias-generated /docs/prompt-generators 404             404     https://docs.kiln.app/docs/prompt-generators            NOT-FOUND
+RESULT  alias-generated /docs/prompt-generators/        308     https://docs.kiln.app/docs/prompt-generators    404     https://docs.kiln.app/docs/prompt-generators   NOT-FOUND
+RESULT  alias-generated /docs/synthetic-data-guides     404             404     https://docs.kiln.app/docs/synthetic-data-guides                NOT-FOUND
+RESULT  alias-generated /docs/synthetic-data-guides/    308     https://docs.kiln.app/docs/synthetic-data-guides        404     https://docs.kiln.app/docs/synthetic-data-guides                NOT-FOUND
+RESULT  alias-generated /docs/generating-synthetic-data 404             404     https://docs.kiln.app/docs/generating-synthetic-data            NOT-FOUND
+RESULT  alias-generated /docs/generating-synthetic-data/        308     https://docs.kiln.app/docs/generating-synthetic-data    404     https://docs.kiln.app/docs/generating-synthetic-data            NOT-FOUND
+RESULT  alias-generated /docs/automatic-git-sync        404             404     https://docs.kiln.app/docs/automatic-git-sync           NOT-FOUND
+RESULT  alias-generated /docs/automatic-git-sync/       308     https://docs.kiln.app/docs/automatic-git-sync   404     https://docs.kiln.app/docs/automatic-git-sync  NOT-FOUND
+RESULT  root-alias      /fine-tuning-guide      404             404     https://docs.kiln.app/fine-tuning-guide         NOT-FOUND
+# SUMMARY total=65 ok=1 redirect=27 not-found=37 soft404=0 error=0
+# (total includes the 2 control/positive probes)

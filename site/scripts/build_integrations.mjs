@@ -109,7 +109,7 @@ const MARKDOWN_GLOB_RULE = ['/*.md', ...MARKDOWN_HEADERS].join('\n');
  * The 100 is Pages' documented figure. **The Workers cap was not confirmed**
  * during the Pages-to-Workers retarget — `_redirects`' Workers caps were, and
  * are in site/README.md > Redirects. 90 is left as-is because it is
- * conservative either way: the corpus needs 46.
+ * conservative either way: the corpus needs 47.
  */
 export const MAX_HEADER_RULES = 90;
 

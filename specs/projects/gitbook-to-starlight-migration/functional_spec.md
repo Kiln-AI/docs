@@ -11,7 +11,8 @@ status: complete
 - Converting the GitBook markdown in this repo into hand-maintained Astro
   Starlight content, permanently
 - Preserving every publicly reachable URL, including historical ones
-- Production deployment on Cloudflare Pages at `docs.kiln.app`
+- Production deployment on Cloudflare Workers at `docs.kiln.app` (originally
+  Cloudflare Pages, which Cloudflare is folding into Workers)
 - Parity for features GitBook gives us today: search, `llms.txt`, per-page
   markdown, social preview images, analytics
 - Per-page visual QA against a baseline captured from the live GitBook site
@@ -74,7 +75,8 @@ Starlight generates directory-style URLs with a trailing slash. GitBook serves
 without one. Cloudflare Pages normalises this, but the behaviour must be
 confirmed against the real deployment rather than assumed, and whichever form
 is canonical must be reflected consistently in `sitemap.xml` and canonical
-tags.
+tags. (Confirmed on a Workers preview: the platform's own normalisation is a
+307, so every slashless GitBook URL carries an explicit 301 rule.)
 
 ### Anchors (priority 2)
 
