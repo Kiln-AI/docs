@@ -400,10 +400,10 @@ and live only in the CSV.
 `md-endpoint` rows are identity rows — `old_path` equals `new_path` — so they
 never become redirect rules. They are in the inventory so the verifier proves
 the `.md` endpoints were built. Note what that does and does not establish:
-GitBook is *recorded* as serving a markdown copy of every page, but nobody has
-fetched one, so `/docs/quickstart.md` is our reading of the spelling rather
-than an observed URL. These rows assert our build output, not GitBook's URL
-inventory — which is why the verifier's "201 paths" is 154 inventory paths
+GitBook served a markdown copy of every page at the same spelling — confirmed
+by fetching `/docs/quickstart.md` from live GitBook on 2026-12-01
+(`200 text/markdown`). These rows still assert our build output, not GitBook's
+URL inventory — which is why the verifier's "201 paths" is 154 inventory paths
 plus 47 build-output assertions, not 201 old URLs.
 
 `/sitemap.xml` is a `structural` row because `@astrojs/sitemap` can only emit
@@ -1195,23 +1195,12 @@ Save raw output — into `ref/`, an issue, anywhere durable. A remembered answer
 is not evidence, and this is the one part of the migration that cannot be
 redone.
 
-- [ ] **Probe the `.md` URL spelling.** The `.md` endpoints reproduce a URL
-      family nobody has ever requested; the spelling was argued from the
-      sitemap, not observed. One request settles it:
-
-      ```sh
-      for path in /docs/quickstart.md /docs/quickstart/index.md /docs/quickstart/; do
-        curl -sS -o /dev/null -w "%{http_code} %{content_type} <- $path\n" \
-          "https://docs.kiln.app$path"
-      done
-      ```
-
-      Want: `200 text/markdown` on the first. If a different candidate is the
-      one that answers, the fix is one line in `src/pages/[...slug].md.ts` plus
-      a `redirects.csv` refresh. If *none* answers as markdown, GitBook did not
-      serve this family at all and the 47 `.md` endpoint rows assert something
-      no one will ever request — harmless, but say so in the CSV rather than
-      leaving the claim standing.
+- [x] **Probe the `.md` URL spelling — done 2026-12-01.** Live GitBook
+      answered `/docs/quickstart.md` with `200 text/markdown; charset=utf-8`,
+      so our endpoints use GitBook's own spelling. GitBook also sent
+      `X-Robots-Tag: noindex` on it, keeping the markdown copies out of search
+      results; `scripts/build_integrations.mjs` now sends the same header on
+      every `.md` endpoint.
 
 - [x] **Probe the `alias-generated` rows — done 2026-12-01.** Run against
       live GitBook (with `probe_gitbook_redirects.sh`, which also probed 30
@@ -1225,7 +1214,9 @@ redone.
       slash forms).
 
       To re-check any `alias-generated` rows that appear later, this loop asks
-      the live site about each slashless form:
+      the live site about each slashless form. (The site-root form,
+      `/fine-tuning-guide`, was probed too and answered 404, so no second
+      alias family exists.)
 
       ```sh
       awk -F, '$4=="alias-generated" && $1 !~ /\/$/ {print $1}' redirects.csv \
@@ -1261,7 +1252,11 @@ redone.
       more generated form. Settle up per
       [Adding to the inventory](#adding-to-the-inventory).
 
-- [ ] **Export Search Console's indexed pages.** Search Console → Indexing →
+- [x] **Export Search Console's indexed pages — done 2026-12-01.** The export
+      held 41 docs URLs (on `docs.kiln.tech`), every one a current page already
+      covered by a sitemap row, so it added no rows. Kept, filtered to the
+      docs, as `ref/gsc_indexed_docs_2026-12-01.csv`. The original instructions
+      follow, for a later re-export: Search Console → Indexing →
       Pages → *All submitted pages* → Export. **This is the only source for
       historical URLs that have already dropped out of GitBook's sitemap**, and
       it is the source the inventory has never had. Nothing in this repo or in
