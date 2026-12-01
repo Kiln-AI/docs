@@ -6,8 +6,10 @@ import starlight from '@astrojs/starlight';
 import starlightThemeBlack from 'starlight-theme-black';
 import starlightLlmsTxt from 'starlight-llms-txt';
 import starlightLinksValidator from 'starlight-links-validator';
+import rehypeInlineImages from './scripts/rehype_inline_images.mjs';
 import {
   markdownContentType,
+  monoFontFallback,
   optimizedImagesOnly,
   staleAnchorsStillStale,
 } from './scripts/build_integrations.mjs';
@@ -83,6 +85,11 @@ if (CLOUDFLARE_ANALYTICS_TOKEN) {
 }
 
 export default defineConfig({
+  markdown: {
+    // Tags icons mid-sentence and badge rows so custom.css can keep them on the
+    // line; see the plugin for which images count.
+    rehypePlugins: [rehypeInlineImages],
+  },
   site: SITE,
   // Set explicitly rather than inherited from Astro's defaults: the canonical
   // URL form is what `redirects.csv` targets and what Starlight stamps into
@@ -150,6 +157,8 @@ export default defineConfig({
             { label: 'Download', link: 'https://kiln.app/download' },
           ],
         }),
+        // After the theme, whose font entry it edits.
+        monoFontFallback(),
         // Replaces the llms.txt GitBook generated for us. Emits /llms.txt (an
         // index), /llms-full.txt and /llms-small.txt.
         starlightLlmsTxt({

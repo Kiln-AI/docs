@@ -30,7 +30,7 @@ This guide walks through the RAG-specific workflow for reference answer accuracy
 * Setting up a Judge
 * Finding the Ideal Run Configuration
 
-For general eval concepts like judges, run configurations, and comparing results, see Evaluations.
+For general eval concepts like judges, run configurations, and comparing results, see [Evaluations](/docs/evals-and-specs/evaluations/).
 
 <figure style="max-width:375px">
 
@@ -127,7 +127,7 @@ Click "Create Judge" to get started. For detailed guidance on selecting a judge 
 
 ### Finding the Ideal Run Configuration
 
-Once you have a judge set up, you can evaluate different configurations for running your RAG task. You can test different task models, prompts, and model parameters to find the best combination for answering questions from your document corpus. For detailed guidance on selecting and comparing task model options, see Finding the Ideal Run Method.
+Once you have a judge set up, you can evaluate different configurations for running your RAG task. You can test different task models, prompts, and model parameters to find the best combination for answering questions from your document corpus. For detailed guidance on selecting and comparing task model options, see [Finding the Ideal Run Method](/docs/evals-and-specs/evaluations/#finding-the-ideal-run-method).
 
 Since reference answer accuracy evals specifically test how well your RAG system retrieves and uses information from your documents, you'll also want to test different search tool configurations:
 

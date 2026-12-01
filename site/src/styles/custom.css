@@ -156,3 +156,41 @@ a.entry-link {
     mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
   }
 }
+
+/* Images that share a line with text or with other images: UI icons
+   mid-sentence and badge rows. Tagged `inline-image` at build time by
+   scripts/rehype_inline_images.mjs. Starlight makes every content image a
+   block, which splits the sentence around an icon and stacks badges; these
+   stay on the line and are capped to its height. Standalone screenshots are
+   untouched. */
+.sl-markdown-content img.inline-image {
+  display: inline-block;
+  vertical-align: middle;
+  max-height: 1.6em;
+  width: auto;
+  margin-block: 0;
+}
+
+/* GitBook's content buttons, kept as raw `<a class="button primary|secondary">`
+   in the markdown. Starlight has no style for them, so they rendered as plain
+   links. Same shape as Starlight's own LinkButton. */
+.sl-markdown-content a.button {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--sl-color-text-accent);
+  border-radius: 999rem;
+  padding: 0.6rem 1.25rem;
+  font-size: var(--sl-text-sm);
+  line-height: 1.2;
+  text-decoration: none;
+}
+.sl-markdown-content a.button.primary {
+  background: var(--sl-color-text-accent);
+  color: var(--sl-color-black);
+}
+.sl-markdown-content a.button.secondary {
+  color: var(--sl-color-white);
+}
+.sl-markdown-content a.button:hover {
+  opacity: 0.85;
+}

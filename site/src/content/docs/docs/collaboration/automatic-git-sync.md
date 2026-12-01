@@ -18,10 +18,10 @@ Historically, there have been two methods of collaboration for data teams: Git o
 
 |                                    | Git                                                                       | Cloud Service                      | Kiln Automatic Git                                    |
 | ---------------------------------- | ------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------- |
-| **Ease of Use**                    | ❌ Requires terminal commands, dev tools, manual sync, conflict resolution | :white\_check\_mark: Log in and go | :white\_check\_mark: Connect and go                   |
-| **History / Traceability**         | :white\_check\_mark: Detailed, traceable, revertible                      | ❌ Limited                          | :white\_check\_mark: Detailed, traceable, revertible  |
-| **Data Portability**               | :white\_check\_mark: Easy portability on open formats                     | ❌ Custom formats, low portability  | :white\_check\_mark: Easy portability on open formats |
-| **Privacy / Enterprise Approvals** | :white\_check\_mark: Existing Git host in 99% of orgs                     | ❌ Requires custom approvals        | :white\_check\_mark: Existing Git host in 99% of orgs |
+| **Ease of Use**                    | ❌ Requires terminal commands, dev tools, manual sync, conflict resolution | ✅ Log in and go | ✅ Connect and go                   |
+| **History / Traceability**         | ✅ Detailed, traceable, revertible                      | ❌ Limited                          | ✅ Detailed, traceable, revertible  |
+| **Data Portability**               | ✅ Easy portability on open formats                     | ❌ Custom formats, low portability  | ✅ Easy portability on open formats |
+| **Privacy / Enterprise Approvals** | ✅ Existing Git host in 99% of orgs                     | ❌ Requires custom approvals        | ✅ Existing Git host in 99% of orgs |
 
 ### How it Works
 

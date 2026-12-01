@@ -106,7 +106,7 @@ Once you’ve found a remote MCP server you want to connect, click "Tools” > �
 
 Once you’ve connected tools, you can use them in any of your tasks. On the “Run” screen you can select which tools will be available to the model under “Advanced”. You can select any number of tools, then run your task as you normally would.
 
-<figure style="max-width:182px">
+<figure style="max-width:364px">
 
 ![](../../../../assets/Screenshot-2025-09-04-at-2.08.06-PM.png)
 

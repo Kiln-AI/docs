@@ -95,9 +95,9 @@ This video walks through the manual flow and predates Kiln Pro batch planning. T
 
 
 
-Kiln can use AI models to generate a topic tree for you from your task's prompt. It uses the prompt to ensure the topics are relevant to your goal. See the example above: the model knew it was building topics for newspaper headlines and generated appropriate topics. To generate topics, click **Add Topics**:
+Kiln can use AI models to generate a topic tree for you from your task's prompt. It uses the prompt to ensure the topics are relevant to your goal. For example, given a task that writes newspaper headlines, it will generate topics suited to newspaper headlines. To generate topics, click **Add Topics**.
 
-You can nest sub-topics under any topic, forming the tree. Adding layers allows you to quickly generate a significant amount of diverse data. Open any topic's "..." menu to expose an **Add Subtopics** button:
+You can nest sub-topics under any topic, forming the tree. Adding layers allows you to quickly generate a significant amount of diverse data. Open any topic's "..." menu to expose an **Add Subtopics** button.
 
 You can manually add topics instead of using synthetic topic generation. Select the "or manually add topics" option at the bottom of the "Generate Topics" dialog.
 
@@ -113,9 +113,9 @@ Review the quality of inputs and ensure you're happy with them before proceeding
 
 ### Generate Outputs
 
-Once you have generated all of the inputs you want, click **Generate Outputs** to run your task on each input:
+Once you have generated all of the inputs you want, click **Generate Outputs** to run your task on each input.
 
-Generating will result in an output for each input:
+Generating will result in an output for each input.
 
 Review the quality of outputs and ensure you're happy with them before proceeding. You can remove individual outputs for manual curation or reset the session to change the guidance and generate again to get better quality data.
 
@@ -123,7 +123,7 @@ Review the quality of outputs and ensure you're happy with them before proceedin
 
 Use the Kiln synthetic data UI to review your data. Once you're happy with the data, click **Save All** to save it into your dataset for use in evals and fine-tuning.
 
-The data will automatically be tagged with appropriate tags, based on the goal you selected ([see details](/docs/synthetic-data-generation/generating-synthetic-data/#tagging)):
+The data will automatically be tagged with appropriate tags, based on the goal you selected ([see details](/docs/synthetic-data-generation/generating-synthetic-data/#tagging)).
 
 Once saved, you can view all of your saved data in the Dataset tab.
 
@@ -165,4 +165,4 @@ All synthetic data will be assigned a series of [tags](/docs/organizing-datasets
 
 * The tag `synthetic` (manual and imported runs have their own tags)
 * A unique tag to identify the data session (e.g. `synthetic_session_12345`)
-* Custom tags. These are set up automatically when you select a goal, but you can edit them before generating data:
+* Custom tags. These are set up automatically when you select a goal, but you can edit them before generating data.

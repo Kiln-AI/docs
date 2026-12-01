@@ -71,7 +71,7 @@ To use these models simply connect any AI provider from the Settings page. Once 
 
 View all available models in our [model library on our webpage](https://kiln.app/model_library) or the models tab in app. We update this list as new models come out.
 
-<figure style="max-width:350px">
+<figure style="max-width:450px">
 
 ![Kiln Model Library](../../../assets/model_library.png)
 

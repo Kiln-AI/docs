@@ -18,7 +18,7 @@ Often the error message explains how to resolve the issue. Some examples:
 
 ### Third: Check The Logs
 
-Kiln writes out error logs to the path \`\~/.kiln\_ai/logs/\*.log\`.
+Kiln writes out error logs to the path `~/.kiln_ai/logs/*.log`.
 
 Check your latest log file for a stack trace of any errors, which can help understand the issue. If you think it's a bug in Kiln and not a model issue, please [file a bug](https://github.com/Kiln-AI/Kiln/issues), following the bug template and attaching logs.
 
