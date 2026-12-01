@@ -9,6 +9,6 @@ Feel free to reach out:
 * Newsletter: [Newsletter Signup](https://kiln.app/blog)
 * Blog: [Kiln Blog](https://kiln.app/blog)
 * Ideas & Discussions: [Github Discussions](https://github.com/Kiln-AI/Kiln/discussions?discussions_q=)
-* Email: support at our\_domain
+* Email: support [at] kiln [dot] app
 * Security Reports: [Github Security](https://github.com/Kiln-AI/Kiln/security)
 * [Enterprise Sales](https://kiln.app/contact_sales)

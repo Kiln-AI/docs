@@ -331,15 +331,31 @@ an `icons/` folder as the generator that produced them assumed.
 
 ## Analytics
 
-Cloudflare Web Analytics, injected as a `<script>` through the `head` array in
-`astro.config.mjs`. **It needs a site token, which is account-specific and not
-in this repo.** Until one is supplied no beacon tag is emitted at all, so the
-site ships without analytics rather than with a broken tag.
+Cloudflare Web Analytics, using Cloudflare's **automatic injection**: the zone
+is on Cloudflare, so Cloudflare adds the beacon to each HTML page at the edge,
+with no token in this repo. Enable it in the dashboard (Web Analytics → add a
+site → pick `docs.kiln.app` with automatic setup). Injected analytics report to
+`docs.kiln.app/cdn-cgi/rum`, and `workers.dev` preview URLs are not in the zone,
+so preview traffic is not counted.
 
-To turn it on:
+**Verify it after cutover.** Cloudflare documents automatic setup only for
+"proxied" zone hostnames and says nothing either way about a Worker's static
+assets. It is skipped if a response carries `Cache-Control: no-transform` (this
+site sets none). Check with:
 
-1. Cloudflare dashboard, Web Analytics, add a site for `docs.kiln.app`.
-2. Copy the site token out of the snippet it shows you.
+```sh
+curl -s https://docs.kiln.app/ | grep -c cloudflareinsights   # want: 1 or more
+```
+
+**Fallback, only if that prints 0:** the repo can embed the beacon itself.
+`CLOUDFLARE_ANALYTICS_TOKEN` is unset, so today nothing is emitted. Never use
+both routes at once — Cloudflare allows one beacon per page. To use the
+fallback:
+
+1. Cloudflare dashboard, Web Analytics, add a site for `docs.kiln.app` with the
+   manual JavaScript snippet.
+2. Copy the site token out of the snippet it shows you. It is not a secret — it
+   appears in every page's HTML.
 3. In the Worker's **Settings → Build → Variables and Secrets**, set
    `CLOUDFLARE_ANALYTICS_TOKEN` as a build-time variable. Workers Builds
    settings are dashboard/API only — nothing about them can be committed to

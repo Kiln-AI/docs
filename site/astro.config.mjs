@@ -22,10 +22,11 @@ const SITE = 'https://docs.kiln.app';
 /**
  * Cloudflare Web Analytics site token.
  *
- * Account-specific, so it is not in the repo. Set `CLOUDFLARE_ANALYTICS_TOKEN`
- * as a build environment variable in the Cloudflare Pages project, or paste the
- * token into the fallback below. Until one of those happens, no beacon tag is
- * emitted and the site simply has no analytics — see "Analytics" in README.md.
+ * Unset by design: the plan is Cloudflare's automatic injection, which adds the
+ * beacon at the edge with no token in the site. This is the fallback if
+ * injection turns out not to apply to the Worker: set `CLOUDFLARE_ANALYTICS_TOKEN`
+ * as a build variable on the Worker (or paste it below) and redeploy. Do not do
+ * both — see "Analytics" in README.md.
  */
 const CLOUDFLARE_ANALYTICS_TOKEN = process.env.CLOUDFLARE_ANALYTICS_TOKEN ?? '';
 

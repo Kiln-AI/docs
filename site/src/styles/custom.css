@@ -138,3 +138,21 @@ a.entry-link {
   line-height: 1.625rem;
   color: var(--muted-foreground);
 }
+
+/* Desktop sidebar. starlight-theme-black sizes the pane `calc(100svh - 10rem)`
+   but starts it just under the nav bar, so it ends ~6rem above the bottom of
+   the window, and its scrollbar is hidden: the last items look cut off with a
+   hard edge instead of reading as scrollable. Run the pane to the bottom of the
+   viewport, fade the list's last few rem so overflow is visible, and pad the
+   end so the final item scrolls fully clear of the fade. Phones are untouched:
+   below 50rem the pane is Starlight's menu drawer. */
+@media (min-width: 50rem) {
+  .sidebar-pane {
+    height: calc(100svh - var(--sl-nav-height) - 0.6rem);
+  }
+  .sidebar-content {
+    padding-bottom: 3rem;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
+  }
+}
