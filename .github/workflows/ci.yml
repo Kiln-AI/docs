@@ -41,9 +41,11 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          # The repo-root .nvmrc, which is also what Cloudflare Pages reads —
-          # one pin for both, so CI cannot pass on a Node the deploy will not
-          # use. Astro 7 needs >= 22.12 (site/package.json `engines`).
+          # The repo-root .nvmrc, which is also what Cloudflare Workers
+          # Builds reads — one pin for both, so CI cannot pass on a Node the
+          # deploy will not use. Workers Builds reads it from its configured
+          # Root directory, which is unset here and so is the repo root.
+          # Astro 7 needs >= 22.12 (site/package.json `engines`).
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: site/package-lock.json

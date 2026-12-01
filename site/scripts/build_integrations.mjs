@@ -23,9 +23,10 @@ import {
  * `core/build/generate.js` keeps `responseHeaders` only when an adapter
  * declares `staticHeaders`, and there is no adapter here — only the body is
  * written to disk. So the header the `.md` route returns never reaches
- * Cloudflare Pages, which is left to infer a type from the extension.
+ * Cloudflare, which is left to infer a type from the extension.
  *
- * This writes a Cloudflare Pages `_headers` file that says it explicitly.
+ * This writes a Cloudflare `_headers` file that says it explicitly. Workers
+ * supports `_headers` in the assets directory natively, as Pages did.
  *
  * Every path is listed rather than matched with a `/*.md` pattern. Both work:
  * Cloudflare's `_headers` uses the same matching as `_redirects`, allows one
@@ -33,7 +34,7 @@ import {
  * suffix is supported. Enumeration is preferred because it is generated from
  * the files that were actually emitted, which proves the rules match reality
  * rather than asserting a pattern. The trade is that it spends one rule per
- * page against Cloudflare's cap of 100 — see MAX_HEADER_RULES.
+ * page against Cloudflare's rule cap — see MAX_HEADER_RULES.
  *
  * `public/_headers` wins if a human ever adds one, but silently losing all the
  * markdown rules is the failure this module exists to prevent, so that case
@@ -61,8 +62,9 @@ export function markdownContentType() {
 				const paths = (await markdownEndpoints(distDir)).sort();
 				if (paths.length > MAX_HEADER_RULES) {
 					throw new Error(
-						`${paths.length} .md endpoints would need ${paths.length} of Cloudflare's 100 ` +
-							'`_headers` rules. Past the cap Cloudflare drops the overflow with no error, ' +
+						`${paths.length} .md endpoints would need ${paths.length} ` +
+							'`_headers` rules, past the cap this build guards. Cloudflare drops the ' +
+							'overflow with no error, ' +
 							'so switch this integration to the documented glob instead:\n\n' +
 							`  ${MARKDOWN_GLOB_RULE.replace('\n', '\n  ')}`,
 					);
@@ -94,6 +96,11 @@ const MARKDOWN_GLOB_RULE = `/*.md\n${MARKDOWN_CONTENT_TYPE}`;
  * Cloudflare Pages applies at most 100 `_headers` rules and drops the rest
  * silently. One rule per page means the corpus is the budget, so stop well
  * short and say what to do about it rather than shipping a truncated file.
+ *
+ * The 100 is Pages' documented figure. **The Workers cap was not confirmed**
+ * during the Pages-to-Workers retarget — `_redirects`' Workers caps were, and
+ * are in site/README.md > Redirects. 90 is left as-is because it is
+ * conservative either way: the corpus needs 46.
  */
 export const MAX_HEADER_RULES = 90;
 

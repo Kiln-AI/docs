@@ -7,9 +7,15 @@ status: draft
 ## Overview
 
 The implementation plan's scope for this phase is four outward-facing actions:
-point `docs.kiln.app` at Cloudflare Pages, verify redirects against
+point `docs.kiln.app` at Cloudflare, verify redirects against
 production, submit the sitemap to Search Console and watch for 404 spikes, then
 decommission GitBook and cancel the subscription.
+
+**Retargeted after this plan was written:** the site deploys to Cloudflare
+**Workers** with static assets, not Cloudflare Pages. The runbook section is
+now *Deploying to Cloudflare Workers* and the cutover steps below have been
+updated where Workers differs — most sharply at the custom-domain step, which
+has a hard prerequisite Pages did not have. See *Carried forward*.
 
 **None of them can be performed from this environment, and none of them should
 be attempted from it.** Each needs credentials on an account nobody in this
@@ -38,7 +44,8 @@ This plan records what changed in it and why, and what remains unverifiable.
 
 ## The state this phase inherited
 
-The runbook already had a *Deploying to Cloudflare Pages* section from phase 6:
+The runbook already had a *Deploying to Cloudflare Pages* section from phase 6
+(now *Deploying to Cloudflare Workers*):
 an intro, a human checklist, project settings, deployment verification and a
 cutover procedure. It was sound in structure. What it was missing was
 everything about the situation going wrong, and half of what expires.
@@ -72,6 +79,8 @@ still live", the gaps were:
 
 ### 1. Audit and rewrite `site/README.md` > Deploying to Cloudflare Pages
 
+*(Since retargeted to Workers and renamed *Deploying to Cloudflare Workers*.)*
+
 Rewrite in place. Structure, in the order a reader meets it:
 
 | Section | Purpose |
@@ -99,6 +108,13 @@ forever, and the rest do not".
 - **Group 2 — set up the deployment.** Pages project, analytics token, confirm
   `deployment_status` actually fired. Carried over from phase 6 unchanged; it
   was already right.
+
+  **Rewritten by the Workers retarget.** The project exists now, so the first
+  item became "check the dashboard-only build settings"; Preview Builds became
+  an item of its own, because previews are opt-in on Workers; and the
+  `deployment_status` item became "confirm the first build produced a PR
+  comment and a check run", since that is the whole of Workers Builds' GitHub
+  integration.
 - **Group 3 — before the site becomes the public one.** Favicon and OG image,
   the two descriptions nobody at Kiln wrote, the rule cap, **plus the two new
   rollback prerequisites**: write down the current DNS record verbatim, and
@@ -175,6 +191,17 @@ Keep the ordering, fix what it assumed:
 - Merge the old steps 2 and 3 (add custom domain / point DNS). On a zone
   already at Cloudflare they are one action, and describing them as two invites
   a reader to look for a second thing to do. Cover both zone cases.
+
+  **The Workers retarget removed the second zone case and added two
+  constraints.** There is no external-DNS path at all: "unlike Pages, Workers
+  does not support any domain whose nameservers are not managed by
+  Cloudflare", so nameservers on Cloudflare are a *prerequisite* to the step
+  rather than a branch within it. And the dashboard **cannot** add a Custom
+  Domain on a hostname that already has a `CNAME` — which `docs.kiln.app`
+  does, pointing at GitBook — so the step is a Wrangler `routes` entry
+  (`{"pattern": "docs.kiln.app", "custom_domain": true}`) committed and
+  deployed at cutover. Deliberately not committed ahead of time: it would move
+  the live hostname the moment any production build ran.
 - Add the certificate-issuance window explicitly: **give it fifteen minutes
   before concluding anything**. A TLS error immediately after adding a custom
   domain is normal, and rolling back on it burns the window.
@@ -389,15 +416,36 @@ the checklist is on it by definition.
   inferred alias rows is real, whether GitBook aliases at the site root, the
   Search Console historical URLs, and the page baseline. Egress is blocked;
   these are unanswerable here and unanswerable anywhere after decommission.
-- **Every Cloudflare behaviour.** That Pages applies `_redirects`, that it
-  honours `dist/_headers` so the `.md` endpoints keep `text/markdown`, and
-  whether a slashless path answers 301 (our rule) or 308 (Cloudflare's
-  normalisation). `.github/workflows/verify-preview.yml` runs all three against
-  a real deployment; nothing here can.
-- **That `deployment_status` fires and the job condition matches.** Phase 6's
-  finding, unchanged: the environment-name guess
-  (`<project-name> (Preview)`) has no oracle short of a real payload, and a
-  wrong guess looks exactly like a healthy skip.
+- **Every Cloudflare behaviour on the wire.** That Workers applies
+  `_redirects`, that it honours `dist/_headers` so the `.md` endpoints keep
+  `text/markdown`, and whether a slashless path answers 301 (our rule) or 308
+  (`html_handling` normalisation). `.github/workflows/verify-preview.yml` runs
+  all three against a real deployment; nothing here can.
+
+  **Largely closed by the Workers retarget, and the provenance differs per
+  item.** From Cloudflare's documentation: `_redirects` and `_headers` are
+  supported natively in the assets directory, redirects are always followed in
+  preference to a matching asset, and redirects execute before headers.
+  **Observed on a real Workers preview deployment (2026-12-01):** `_redirects`
+  is applied, and it takes precedence over `html_handling`, so a slashless
+  legacy URL answers **301** and not 307 — which settles the 301-versus-308
+  question and makes the slashless rules load-bearing. **Measured under
+  `wrangler dev` 4.170.0 only:** the `.md` `Content-Type`, which has never been
+  fetched from Cloudflare.
+
+  What is left for a human is the **production custom domain**. The workflow
+  still runs all three, and cutover step 5 is where they run against
+  `docs.kiln.app`.
+- **That the Workers Builds GitHub integration is connected.** Replaces
+  phase 6's "that `deployment_status` fires and the job condition matches",
+  which is now moot: **Workers Builds creates no GitHub Deployments**, so the
+  trigger and its environment-name guess have been deleted. What a human
+  confirms instead is that the first build produced a pull request comment
+  carrying a Preview URL, and a check run. The workflow is manual-only by
+  design.
+- **How `<preview-name>` derives from a branch name.** Undocumented, so the
+  Preview URL cannot be constructed — it has to be read off the PR comment.
+  Opened by the retarget; recorded in `phase_4.md` > Carried forward.
 - **The current DNS record for `docs.kiln.app`**, and whether `kiln.app` is
   on Cloudflare. The runbook covers both cases; which one applies is unknown
   here, and the record's current value is the rollback anchor.
@@ -406,8 +454,12 @@ the checklist is on it by definition.
   attached domain may let Cloudflare re-assert its record, and a rollback that
   appears not to take is the worst thing to debug in the moment. That is
   reasoning, not observation, and it is flagged as such in place.
-- **The Cloudflare static-redirect rule cap.** `MAX_RULES` is 2,000 from the
-  architecture, unconfirmed. We emit 84, so this is bookkeeping.
+- ~~**The Cloudflare static-redirect rule cap.**~~ **Closed by the Workers
+  retarget, from the docs:** 2,000 static rules plus 100 dynamic ones, 2,100 in
+  total, 1,000 characters per line. `MAX_RULES = 2000` matches. Still open, and
+  smaller: the **`_headers`** cap was not confirmed for Workers, so
+  `MAX_HEADER_RULES = 90` remains a margin under *Pages'* 100. Conservative
+  either way — the corpus needs 46.
 - **Whether analytics receives data.** Needs the token, the project and real
   page views.
 

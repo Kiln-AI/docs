@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Cloudflare Pages `_redirects` file from `redirects.csv`.
+"""Build the Cloudflare `_redirects` file from `redirects.csv`.
 
 `redirects.csv` is the committed, human-reviewable record of every URL the old
 GitBook site served. `public/_redirects` is derived from it and committed too,
@@ -115,10 +115,12 @@ BUILD_EMITTED_TARGETS = frozenset(
 # `verify_redirects.mjs` checks the endpoints were built, not to redirect.
 MD_ENDPOINT_SUFFIX = ".md"
 
-# Cloudflare Pages caps static redirect rules. The architecture records ~2,000
-# and asks for it to be confirmed against current Cloudflare docs before
-# cutover. We are two orders of magnitude below it; this exists so the script
-# errors instead of silently shipping a truncated rule set.
+# Cloudflare caps static redirect rules at 2,000 on Workers (plus 100 dynamic
+# rules, 2,100 in total), which is the figure the architecture recorded and
+# asked to have confirmed. Confirmed against Cloudflare's Workers static-asset
+# docs during the Pages-to-Workers retarget. We are two orders of magnitude
+# below it; this exists so the script errors instead of silently shipping a
+# truncated rule set.
 MAX_RULES = 2000
 
 PAGE_SUFFIXES = (".md", ".mdx")
@@ -519,7 +521,7 @@ def build_rules(
         validate_targets(rules, content_dir, public_dir)
     if len(rules) > MAX_RULES:
         raise RedirectError(
-            f"{len(rules)} rules exceeds the Cloudflare Pages cap of {MAX_RULES}"
+            f"{len(rules)} rules exceeds the Cloudflare static-redirect cap of {MAX_RULES}"
         )
     return rules
 

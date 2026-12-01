@@ -602,6 +602,21 @@ New findings, on top of the phase 2, 3 and 4 lists later phases inherit.
   confirm on the preview URL that
   `curl -sI https://<preview>/docs/quickstart.md` reports `text/markdown`; if
   it does not, the file's shape is what to look at first.
+
+  **CLOSED, by measurement, during the Pages-to-Workers retarget.**
+  `/docs/quickstart.md` served **200 `text/markdown; charset=utf-8`** under
+  `wrangler dev` (Wrangler 4.170.0, Cloudflare's own local Workers runtime)
+  against a built `dist` and the repo-root `wrangler.jsonc`. So the generated
+  `_headers` file does reach a Workers runtime and does carry the type.
+
+  **Provenance, precisely:** measured under `wrangler dev` 4.170.0 — not
+  documented by Cloudflare, and not observed in production. The step in
+  `.github/workflows/verify-preview.yml` is kept for exactly that gap; it is
+  the edge that remains unconfirmed, not the mechanism.
+
+  Also measured in the same run: `/` → 200, an unknown path → 404 serving the
+  HTML 404 page (so `not_found_handling: "404-page"` works), and the flat alias
+  `/docs/fine-tuning-guide` → 301 to `/docs/fine-tuning/fine-tuning-guide/`.
 - **`/*.md` is a supported `_headers` rule, and is the fallback when the
   corpus outgrows enumeration.** Cloudflare caps `_headers` at 100 rules and
   drops the overflow silently; one rule per page means ~90 pages is the

@@ -1,76 +1,68 @@
-# The checks that only a real Cloudflare Pages deployment can answer.
+# The checks that only a real Cloudflare deployment can answer.
 #
 # ci.yml proves the redirect rules are correct against `dist`. It cannot prove
-# Cloudflare applies them, that `_headers` reaches the wire, or which of a
-# static asset and a redirect rule wins when both could match a path. Those
-# are properties of the host, so they are checked against a deployment.
+# Cloudflare applies them on the edge, or that `_headers` reaches the wire.
+# Those are properties of the host, so they are checked against a deployment.
 #
-# Two triggers on purpose:
+# The redirect half has since been **observed on a real Workers preview
+# deployment** (2026-12-01): 47 of the 48 live-sitemap URLs pass, every
+# slashless path answering 301. The `_headers` half has only been measured
+# locally under `wrangler dev` 4.170.0. Neither has been seen on the production
+# custom domain, which is why these steps still exist.
 #
-#   deployment_status  — automatic, and the one to prefer. It fires whenever
-#     *anything* reports a GitHub Deployment, so the job condition below has to
-#     pick out the ones this workflow is about. It is also the half that has
-#     never run here: this repo had no Pages project when the workflow was
-#     written, so **confirm on the first preview that this job actually ran its
-#     steps**, and fall back to the manual trigger if it did not. Note that
-#     GitHub only runs `deployment_status` workflows from the default branch,
-#     so this file has to be on `main` before it fires at all.
+# **Manual trigger only, and that is a Workers constraint rather than a
+# preference.** This file used to carry a second, automatic `deployment_status`
+# trigger, written when the site was going to Cloudflare Pages. Pages' GitHub
+# App creates GitHub Deployments; **Workers Builds does not.** Its GitHub
+# integration provides exactly two things — a pull request comment listing the
+# Preview URLs, and a check run — and neither is a Deployment, so
+# `deployment_status` can never fire for a Workers build. A trigger that cannot
+# fire is worse than no trigger: `deployment_status` fires on every state
+# transition, so a job gated on it is *Skipped* in the healthy case, and a
+# skipped job reports success. "Present and green" would have looked identical
+# to "wired to an event this project no longer emits". It was removed rather
+# than left in place and commented, for that reason.
 #
-#   workflow_dispatch  — manual, certain, and what the cutover checklist in
-#     site/README.md points at. Paste any deployment URL, preview or
-#     production, and run the same checks against it.
+# So: the operator reads the Preview URL off the PR comment and pastes it here.
+# See site/README.md > Deploying to Cloudflare Workers > Verifying a deployment.
+#
+# Automating it again would need one of three things, none of which has been
+# read, let alone verified, and none of which should be built against as though
+# it were confirmed: Workers Builds' **Event subscriptions**, the Workers
+# Builds **API**, or GitHub's own `check_run` event (the check run Workers
+# Builds writes is a real check run, so `check_run` may well carry it — but
+# whether it carries a usable Preview URL is unknown). Whoever picks this up
+# should confirm the payload against a real build first.
 name: Verify deployment
 
 on:
-  deployment_status:
   workflow_dispatch:
     inputs:
       deployment_url:
-        description: 'Deployment to check, e.g. https://abc1234.kiln-docs.pages.dev'
+        # Workers spells previews two ways. The Preview URL,
+        # `<preview-name>-kiln-docs.<subdomain>.workers.dev`, always serves the
+        # latest deployment for that preview; the Deployment URL,
+        # `<deployment-id>-kiln-docs.<subdomain>.workers.dev`, is pinned to one
+        # deploy. Either works here, and the pinned one is the better choice
+        # when a push may land mid-run. Production is https://docs.kiln.app.
+        description: 'Deployment to check, e.g. https://abc1234-kiln-docs.<subdomain>.workers.dev'
         required: true
         type: string
 
 permissions:
   contents: read
 
-# Keyed on the branch that was deployed, so a new push supersedes the
-# verification of the preview it replaces, while different branches — and
-# different pasted URLs — stay independent. Grouping on the environment instead
-# would make every open PR cancel every other, since Cloudflare calls them all
-# `Preview`.
+# Keyed on both halves of what this run compares: the ref supplies the
+# inventory, the pasted URL supplies the site. Re-dispatching the same pair
+# supersedes the run in flight; different URLs, and the same URL checked
+# against different branches, stay independent.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.deployment.ref || inputs.deployment_url || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.deployment_url }}
   cancel-in-progress: true
 
 jobs:
   verify:
     name: Verify a deployment
-    # deployment_status fires on every state transition of every Deployment in
-    # the repo, so this narrows twice: to a finished, successful deployment,
-    # and to one that looks like a Cloudflare Pages environment. Without the
-    # second clause any future integration that creates a Deployment —
-    # actions/deploy-pages, another host's app, a hand-rolled `gh api` call —
-    # would send this job at an unrelated environment_url and fail 176
-    # requests for reasons nobody would connect to this file.
-    #
-    # `endsWith` rather than `==`, because the environment name is *not* just
-    # `Preview`. Cloudflare spells it `<project-name> (Preview)` and
-    # `<project-name> (Production)`; the bare `Preview`/`Production` form
-    # widely seen in the wild is Vercel's convention. Equality here would very
-    # likely have matched nothing, turning a narrowing into an off switch.
-    # `endsWith` covers both spellings and is case-insensitive, as all GitHub
-    # string comparison is.
-    #
-    # Still unverified against a real deployment — no Pages project existed
-    # when this was written, and actionlint does not check webhook payload
-    # fields. A wrong guess shows up as this job never running its steps, which
-    # is exactly what the "confirm the deployment checks actually ran" item in
-    # site/README.md looks for, and this condition is the first place to look.
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' &&
-       (endsWith(github.event.deployment_status.environment, 'Preview') ||
-        endsWith(github.event.deployment_status.environment, 'Production')))
     runs-on: ubuntu-latest
     # The steps below talk to a host that can hang; the 360-minute default
     # would burn a runner for six hours to learn that.
@@ -79,13 +71,14 @@ jobs:
       run:
         working-directory: site
     steps:
+      # No `ref:`. A `workflow_dispatch` checkout defaults to the ref the run
+      # was dispatched from, which is the inventory this run compares the
+      # deployment against — so **dispatch from the branch that produced the
+      # deployment**. Dispatching from `main` against a PR's preview compares
+      # one commit's inventory with another commit's site, and reports the
+      # disagreement as redirect failures. site/README.md says so too.
       - uses: actions/checkout@v7
         with:
-          # On deployment_status, `github.sha` is the default branch's head,
-          # not what was deployed. The inventory has to come from the same
-          # commit as the site being requested or the two disagree about which
-          # URLs should exist.
-          ref: ${{ github.event.deployment.sha || github.sha }}
           persist-credentials: false
 
       - uses: actions/setup-node@v7
@@ -98,21 +91,18 @@ jobs:
         run: npm ci
 
       # Read through the environment rather than interpolating `${{ }}` into
-      # the shell: the URL comes from a webhook payload.
+      # the shell: the URL is operator-supplied text.
       - name: Resolve the deployment URL
         id: target
         env:
           DISPATCH_URL: ${{ inputs.deployment_url }}
-          DEPLOYMENT_URL: ${{ github.event.deployment_status.environment_url }}
-          ENVIRONMENT: ${{ github.event.deployment_status.environment }}
         run: |
-          url="${DISPATCH_URL:-$DEPLOYMENT_URL}"
+          url="$DISPATCH_URL"
           if [ -z "$url" ]; then
-            echo "::error::The deployment reported no environment_url, so there is nothing to check." >&2
+            echo "::error::No deployment URL was given, so there is nothing to check." >&2
             exit 1
           fi
           echo "Checking ${url}"
-          echo "Deployment environment: ${ENVIRONMENT:-n/a (manual run)}"
           echo "url=${url%/}" >> "$GITHUB_OUTPUT"
 
       # No --dist, deliberately: the server has to do the redirecting for this
@@ -124,7 +114,8 @@ jobs:
 
       # Astro discards the Content-Type an endpoint sets, so the .md endpoints
       # depend on the dist/_headers file scripts/build_integrations.mjs
-      # writes. Nothing offline can confirm Cloudflare honours it.
+      # writes. Workers supports `_headers` in the assets directory natively,
+      # but nothing offline can confirm it reached the wire.
       - name: The .md endpoints are served as markdown
         env:
           BASE_URL: ${{ steps.target.outputs.url }}
@@ -141,30 +132,52 @@ jobs:
               ;;
           esac
 
-      # phase_4.md left open whether a static asset or a matching redirect rule
-      # wins on Cloudflare. This step exists to *record the answer*: a 301 means
-      # our rule ran, a 308 means Cloudflare's own trailing-slash normalisation
-      # got there first. Both are correct and neither is currently known.
+      # Two questions phase_4.md left open, both now answered, which is what
+      # makes this step a gate rather than a recording:
       #
-      # It is only half a gate, and deliberately so. The step above already
-      # fails on the bad outcome — phase 4's verifier holds every source path
-      # to the destination redirects.csv names for it, so a 200 at a slashless
-      # path is reported as "nothing redirects it" (verified against a server
-      # built to prefer assets). What that failure does not say is *why*, and
-      # this one does.
-      - name: A slashless path redirects rather than being served directly
+      #   * Asset versus rule. Workers documents that "redirects are always
+      #     followed, regardless of whether or not an asset matches the
+      #     incoming request", so a 200 here contradicts documented behaviour.
+      #
+      #   * `html_handling` versus `_redirects`. Our rule runs FIRST. Measured
+      #     under `wrangler dev` 4.170.0 — `/docs/agents` answered 301, and with
+      #     its rule deleted from a scratch `_redirects` the same shape of path
+      #     answered **307**, normalisation acting alone — then observed on a
+      #     real Workers preview on 2026-12-01, where every slashless path in
+      #     the live sitemap answered 301 and none answered 307.
+      #
+      # So the slashless rules are load-bearing: they are what makes a legacy
+      # URL answer a *permanent* redirect, and a permanent redirect is what
+      # transfers search ranking. 307/308 here means our rule did not apply —
+      # the URL still resolves, which is exactly why it needs asserting rather
+      # than eyeballing. 302 is allowed because site/README.md documents a
+      # deliberate 302 launch window.
+      - name: A slashless path answers a permanent redirect from our own rule
         env:
           BASE_URL: ${{ steps.target.outputs.url }}
         run: |
           status=$(curl -sS -o /dev/null -w '%{http_code}' "$BASE_URL/docs/quickstart")
-          echo "GET /docs/quickstart -> ${status}"
+          echo "GET /docs/quickstart -> ${status} (301 expected; 307/308 = html_handling got there first)"
           case "$status" in
-            30*) ;;
+            301) ;;
+            302)
+              echo "::warning::/docs/quickstart answered 302. Our rule ran, so this is only" \
+                   "correct during a deliberate 302 launch window — see site/README.md >" \
+                   "If it goes wrong: rolling back. Outside one, check redirects.csv's status column."
+              ;;
+            307|308)
+              echo "::error::/docs/quickstart answered ${status}, expected 301." \
+                   "That is html_handling trailing-slash normalisation, not our _redirects rule:" \
+                   "the URL resolves but the redirect is temporary and passes no ranking on." \
+                   "Check dist/_redirects shipped with the deployment." >&2
+              exit 1
+              ;;
             *)
-              echo "::error::/docs/quickstart answered ${status}, expected a redirect." \
-                   "If this is a 200, Cloudflare is serving the static asset in preference to" \
-                   "the _redirects rule; record it and decide whether the canonical URL form" \
-                   "should change. See specs .../phase_plans/phase_4.md > Carried forward." >&2
+              echo "::error::/docs/quickstart answered ${status}, expected 301." \
+                   "A 200 means Workers served the static asset in preference to the" \
+                   "_redirects rule, which contradicts its documented precedence — record it" \
+                   "and decide whether the canonical URL form should change." \
+                   "See specs .../phase_plans/phase_4.md > Carried forward." >&2
               exit 1
               ;;
           esac

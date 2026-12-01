@@ -23,7 +23,7 @@
  *       not load, markup being displayed instead of interpreted, empty table
  *       columns, console errors, missing title/description.
  *
- *   node scripts/qa_pages.mjs --browser --base-url https://x.pages.dev
+ *   node scripts/qa_pages.mjs --browser --base-url https://x.workers.dev
  *       Same checks against a deployment rather than a local `dist`. The page
  *       list still comes from `dist`, so build first.
  *

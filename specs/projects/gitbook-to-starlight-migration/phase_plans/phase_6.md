@@ -350,38 +350,60 @@ either way" note to be out of date: the verifier fails there too.
 
 New findings, on top of the phase 2–5 lists later phases inherit.
 
-- **Nobody has seen a Cloudflare Pages deployment of this site.** Everything
+- **SUPERSEDED: the site now deploys to Cloudflare Workers, not Pages.** The
+  project was created as a Worker with static assets, `wrangler.jsonc` at the
+  repo root is the committed deployment config, and `site/README.md`'s
+  *Deploying to Cloudflare Workers* is the current runbook. Read the two
+  bullets below with that in mind — the first still stands, the second has been
+  resolved by deleting the thing it was about.
+- **Nobody has seen a real deployment of this site.** Everything
   here is rehearsed against a local stand-in. The first real preview is the
   first time `_redirects`, `_headers` and the trailing-slash behaviour meet the
   actual host, and the checklist in `site/README.md` is written on that
   assumption. Phase 8's deadline.
-- **`deployment_status` has never fired, and nothing here can check its
-  condition.** The automatic half of the preview workflow is the one piece of
-  this phase that could not be exercised even indirectly: it depends on the
-  Pages GitHub integration creating deployments, and GitHub only runs
-  `deployment_status` workflows from the default branch. `actionlint` does not
-  validate webhook payload fields, so the two environment names the job
-  condition tests for (`Preview`, `Production`) are unverified by any tool.
 
-  A job that silently never runs is worse than no job, and this one has a
-  second trap: `deployment_status` fires on every state transition, so a
-  *healthy* deploy produces several runs whose job is **Skipped** — and a
-  skipped job reports success. "The job is present and green" therefore looks
-  identical in the working and the broken case. The checklist item is written
-  to say what to look for instead: a run whose job **executed its steps**, with
-  the redirect step showing 176 paths — and it separates "no runs at all"
-  (re-authorize the Pages GitHub App) from "runs exist, job always skipped"
-  (the condition does not match; read the payload's real environment name).
-  `workflow_dispatch` is the certain path until that is confirmed.
+  What the retarget *did* close, from Cloudflare's Workers documentation rather
+  than from a deployment: that a redirect beats a static asset at the same
+  path, and the static-rule caps. See `phase_4.md` > Carried forward, where
+  both were opened.
+- **RESOLVED by removal: `deployment_status` cannot fire on Workers, so the
+  trigger is gone.** This bullet used to record that the automatic half of the
+  preview workflow had never fired and that nothing here could check its
+  condition. The reason it never fired turned out to be structural rather than
+  circumstantial: **Workers Builds does not create GitHub Deployments.** Its
+  GitHub integration provides a pull request comment listing the Preview URLs
+  and a check run, and nothing else, so no `deployment_status` event is ever
+  emitted for a build of this site.
 
-  Review round 2 caught this condition mid-flight and it is worth recording
-  why: the first spelling tested `environment == 'Preview'`, which is
-  **Vercel's** naming. Cloudflare uses `<project-name> (Preview)`, so the
-  equality would probably never have matched and the narrowing added in round 1
-  would have silently disabled the job. `endsWith` fixes it, but the general
-  lesson is that this condition is the one part of the phase with no oracle at
-  all — not the build, not the tests, not actionlint — and it has now been
-  wrong once.
+  The trigger, its job condition and the `endsWith(…, 'Preview')` narrowing
+  this phase agonised over have therefore been **deleted** rather than left in
+  place and commented. The reasoning is in the workflow's own header comment,
+  and it is the same reasoning this bullet gave for why a never-firing trigger
+  is dangerous: a job gated on `deployment_status` is *Skipped* in the healthy
+  case, a skipped job reports success, and so "present and green" is
+  indistinguishable from "wired to an event this project does not emit".
+  `workflow_dispatch` was already the certain path; it is now the only one.
+
+  **The lesson this bullet drew survives the deletion**, and is worth keeping
+  for whoever automates this again: that condition was the one part of the
+  phase with no oracle at all — not the build, not the tests, not actionlint —
+  and it was wrong twice over. First the spelling (`== 'Preview'` is Vercel's
+  convention, Cloudflare uses `<project-name> (Preview)`), then the event
+  itself. Three mechanisms *might* allow automation again — Workers Builds'
+  Event subscriptions, the Workers Builds API, or GitHub's own `check_run`
+  event — and **none of them has been read.** Confirm the payload against a
+  real build before building on any of them.
+
+  Note also that `CF_PAGES_URL` has no Workers equivalent, so "have the build
+  tell the verifier its own URL" is not available as a shortcut either. Nothing
+  in this repo read it.
+
+- **`actionlint` does not validate webhook payload fields**, which is why the
+  condition above had no automated check. Recorded as a standing caveat, not a
+  live risk: `verify-preview.yml` now references no `github.event.*` field at
+  all, so the class of error is absent rather than unchecked. Worth
+  re-remembering the moment anyone adds a webhook trigger back.
+
 - **`phase_4.md`'s asset-versus-rule note is stale and has been superseded
   here.** The verifier does catch a 200 at a slashless path; phase 4's own
   step 4 closed it and the Carried-forward note was written before that. Left
@@ -425,3 +447,18 @@ New findings, on top of the phase 2–5 lists later phases inherit.
   left this open and it is now automated rather than closed: the check exists
   and has been rehearsed, but it has never been run against Cloudflare. Same
   status as everything else in this list — built, not observed.
+
+  **Partly closed by the Workers retarget:** `/docs/quickstart.md` served
+  200 `text/markdown; charset=utf-8` under `wrangler dev` 4.170.0 —
+  Cloudflare's own local runtime, against a built `dist` and the repo-root
+  `wrangler.jsonc`. That is a real runtime rather than this phase's local
+  stand-in, so for `_headers` "built, not observed" is now "observed locally,
+  not on the edge" — the `.md` `Content-Type` has still never been fetched from
+  Cloudflare.
+
+  **The redirect half went further and is now observed on a real Workers
+  preview deployment** (2026-12-01, 47 of 48 live-sitemap URLs): `_redirects`
+  is honoured and takes precedence over `html_handling`'s 307, which makes the
+  slashless rules load-bearing rather than belt-and-braces. See `phase_4.md` >
+  Carried forward. The workflow steps stay — they are what will say the same
+  about the production custom domain.

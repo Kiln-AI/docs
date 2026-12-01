@@ -10,7 +10,7 @@
  *       Offline. Rules come from `dist/_redirects`, and the destination is
  *       checked against the built files. No server needed.
  *
- *   node scripts/verify_redirects.mjs --base-url https://x.pages.dev
+ *   node scripts/verify_redirects.mjs --base-url https://x.workers.dev
  *       Over HTTP, with the *server* doing the redirecting. This is the real
  *       gate, run against a Cloudflare preview and later production.
  *
@@ -75,7 +75,7 @@ export function parseInventory(csvText) {
 // Local rule resolution
 // --------------------------------------------------------------------------
 
-/** Parse a Cloudflare Pages `_redirects` file into exact-match rules. */
+/** Parse a Cloudflare `_redirects` file into exact-match rules. */
 export function parseRules(text) {
   const rules = new Map();
   for (const raw of text.split('\n')) {

@@ -483,18 +483,114 @@ inherit.
   carries the settle-up instructions for when phase 1's probe runs. A test
   (`test_generated_aliases_are_marked_unverified`) fails if the disclaimer ever
   drops out of the generated file.
-- **Two Cloudflare behaviours are assumed and need confirming on the phase 6
-  preview URL.** Neither can be checked from here.
-  1. *Static assets versus redirect rules.* Every rule we emit has no asset at
-     its exact path, so the rule should apply either way — but a Pages
-     deployment that prefers the asset would serve `/docs/quickstart` as a
-     200 rather than a 301, leaving the served URL and the canonical tag
-     disagreeing. The verifier passes either way by design; this needs an eye,
-     not a test.
-  2. *The static-rule cap.* `MAX_RULES` is set to the 2,000 the architecture
-     records with a note to confirm it. We are at 83, so the margin is large,
-     but the constant should be checked against current Cloudflare docs when
-     the account is set up.
+- **Two Cloudflare behaviours were assumed here. Both are now CLOSED from
+  Cloudflare's documentation** — read during the Pages-to-Workers retarget,
+  against the Workers static-assets docs, which are the ones that apply now.
+  **Neither was observed on a deployment; this is documented behaviour, not a
+  measurement.** The distinction matters if either ever appears to misbehave:
+  the evidence behind these answers is a doc page, not a request anybody made.
+  1. *Static assets versus redirect rules.* **Answered: the redirect wins.**
+     Cloudflare documents that "redirects are always followed, regardless of
+     whether or not an asset matches the incoming request". So the worry
+     recorded here — a deployment serving `/docs/quickstart` as a 200 rather
+     than a 301, leaving the served URL and the canonical tag disagreeing —
+     does not arise, and a 200 there would now contradict documented behaviour
+     rather than being one of two acceptable outcomes.
+
+     It also turns the generator's shadowing guard from caution into a
+     requirement: because a redirect beats an asset at the same path, an
+     `old_path` that is also a real page would shadow that page. `_alias_rows`
+     already refuses to generate one. Hand-added rows need the same care.
+
+     (Phase 6 separately showed this bullet's "the verifier passes either way
+     by design" clause to be stale — phase 4's own step 4 closed it. Both
+     halves of the original note are now superseded.)
+  2. *The static-rule cap.* **Answered: 2,000 static rules, plus 100 dynamic
+     ones, 2,100 in total, at 1,000 characters per line.** `MAX_RULES = 2000`
+     matches the static cap exactly, so the constant taken from the
+     architecture was right. We emit 88 static rules and no dynamic ones. The
+     error message in `build_redirects.py` no longer says "Pages".
+
+     Two caveats worth carrying rather than closing. Static rules should
+     precede dynamic ones and the top-most matching rule wins — irrelevant
+     while the generator emits static rules only, relevant the moment someone
+     hand-adds a splat. And **the `_headers` cap was not confirmed for
+     Workers**: `MAX_HEADER_RULES = 90` is still a margin under *Pages'*
+     documented 100. It is conservative either way (the corpus needs 46), and
+     it is flagged in place in `build_integrations.mjs`.
+- **Two new questions were opened by the Pages-to-Workers retarget. One is
+  answered by measurement; one is still open.**
+  1. *Does `html_handling` normalisation run before or after `_redirects`?*
+     **Answered: `_redirects` runs FIRST.** Cloudflare documents that
+     redirects execute before *headers*, and does not document their order
+     against `html_handling: auto-trailing-slash`. So this was **measured
+     rather than read** — run under `wrangler dev` (Wrangler 4.170.0,
+     Cloudflare's own local Workers runtime) against a built `dist` and the
+     repo-root `wrangler.jsonc`:
+
+     | Request | Result | What ran |
+     | --- | --- | --- |
+     | `/docs/agents` *(has a rule)* | **301** → `/docs/agents/` | our rule |
+     | `/docs/quickstart`, rule deleted from a scratch `_redirects` | **307** → `/docs/quickstart/` | `html_handling` alone |
+
+     **Then confirmed on a real Workers preview deployment**, which is what
+     makes this answered rather than measured. Preview
+     `https://claude-spec-implement-3iykb2-kiln-docs.scosman.workers.dev`, a
+     Workers Builds preview of this branch built from commit `20774a3`, checked
+     at **2026-12-01T16:28:27Z** against all 48 URLs of the live GitBook
+     sitemap. **47 of 48 pass**, identically to the local run: `/` → 200, and
+     every slashless page path → **301** (never 307) to its slashed form, which
+     answers 200. The chained case works too:
+     `/docs/prompts/automatic-prompt-optimizer` → 301 → `/docs/harness-tuner/`
+     → 200. The single failure was `/docs/evals-and-specs/openenv` → 404, a
+     live GitBook page that existed in no git branch; it is being added
+     separately.
+
+     **Provenance, precisely:** observed on a real Cloudflare Workers preview
+     deployment on 2026-12-01, with the `wrangler dev` 4.170.0 run as
+     corroboration. **Not** documented by Cloudflare — the docs are silent on
+     this ordering — and not yet observed on the production custom domain,
+     though a preview and production serve the same assets through the same
+     runtime.
+
+     Note what is *not* upgraded by that run: the `.md` `Content-Type` check
+     was not part of it, so `_headers` on the wire remains a `wrangler dev`
+     measurement only. See `phase_5.md` > Carried forward.
+
+     **The consequence is the finding, not the ordering.** It would be easy to
+     read `html_handling: auto-trailing-slash` as making the 44 slashless
+     `sitemap` rules redundant, since the page resolves either way. It does
+     not: normalisation answers **307**, a *temporary* redirect, while our
+     rules answer the **301** in the CSV's `status` column, and a permanent
+     redirect is what transfers search ranking from the GitBook URLs. **The
+     slashless rules are load-bearing.** Deleting one would leave the URL
+     working and silently stop it passing ranking on — a failure with no
+     visible symptom, which is the kind this project has had to keep designing
+     against.
+
+     Downstream: `site/README.md` > Redirects states this and says the expected
+     status is 301 rather than "301 or 308", and
+     `.github/workflows/verify-preview.yml` now **fails** on a 307 or 308
+     rather than accepting any `30*`. 302 is tolerated with a warning, for the
+     deliberate launch-week 302 window.
+  2. *How does `<preview-name>` derive from a branch name?* **Partially
+     answered — one observed data point, not a documented rule.** It is the
+     first component of the Preview URL
+     `<preview-name>-kiln-docs.<subdomain>.workers.dev`.
+
+     The observation, from the preview above: branch
+     `claude/spec-implement-3iykb2` became
+     `claude-spec-implement-3iykb2`, i.e. the `/` became `-`, giving
+     `claude-spec-implement-3iykb2-kiln-docs.scosman.workers.dev`.
+
+     **One branch name is not a rule.** It says nothing about length limits,
+     truncation, case folding, repeated or leading separators, or any other
+     character class — all of which are exactly where a naming scheme has its
+     edge cases. So the consequence stands unchanged: **do not construct the
+     URL from a branch name**, read it off the Workers Builds pull request
+     comment. The per-deployment URL
+     `<deployment-id>-kiln-docs.<subdomain>.workers.dev` is the one to prefer
+     anyway, since it is pinned to a single deploy.
 - **`/a` and `/a/` are still two keys.** `check_slash_variants` now refuses a
   pair that disagrees on a target, which closes the trap for hand-added rows.
   It does not merge them: emitting both forms is deliberate, since Cloudflare

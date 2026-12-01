@@ -2,7 +2,7 @@
 
 The Kiln documentation site, built with [Astro
 Starlight](https://starlight.astro.build/) and deployed as a static site on
-Cloudflare Pages.
+Cloudflare Workers.
 
 The content lives in `src/content/docs/` and is edited directly. It was
 migrated out of GitBook — see `specs/projects/gitbook-to-starlight-migration/`
@@ -12,7 +12,7 @@ generation step between the markdown and the site. What you edit is what ships.
 ## Working on it
 
 Requires **Node 22.12 or newer** (Astro 7's floor — older Node fails with
-confusing module errors). The exact version CI and Cloudflare Pages use is in
+confusing module errors). The exact version CI and Cloudflare Workers Builds use is in
 `.nvmrc` at the repo root, so `nvm use` from anywhere in the checkout picks it
 up.
 
@@ -41,7 +41,7 @@ npm run serve     # build + preview in one step
 | `public/assets/**` | Videos, and the handful of images referenced from raw HTML. Served verbatim. |
 | `sidebar.json` | The sidebar, read by `astro.config.mjs`. |
 | `redirects.csv` | Every URL the old GitBook site served, and where it goes now. See [Redirects](#redirects). |
-| `public/_redirects` | Generated from `redirects.csv`. Read by Cloudflare Pages. |
+| `public/_redirects` | Generated from `redirects.csv`. Read by Cloudflare Workers' static-asset server. |
 | `ref/**` | Evidence the gates are built from: GitBook's sitemap, the alias exclusion list, and the anchors GitBook had already broken. See [Link validation](#link-validation). |
 | `src/pages/[...slug].md.ts` | Serves every page's markdown at `<url>.md`. See [Machine-readable output](#machine-readable-output). |
 | `src/pages/robots.txt.ts` | `robots.txt`, generated so the origin comes from `site`. |
@@ -179,8 +179,10 @@ reconciling either page.
 
 Videos go in `public/assets/` and are referenced absolutely
 (`<video src="/assets/name.mp4">`). Astro's optimizer does not process video,
-so there is nothing to gain from `src/assets/`. Cloudflare Pages rejects any
-single file over 25 MiB — the largest video here is 4.8 MB, but a longer
+so there is nothing to gain from `src/assets/`. Cloudflare caps the size of a
+single static asset — the figure is 25 MiB on Pages, and the Workers figure was
+not checked when this site was retargeted, so treat 25 MiB as the planning
+number until someone confirms it. The largest video here is 4.8 MB; a longer
 screen recording will need Cloudflare Stream, R2 or Vimeo instead.
 
 ## Theme
@@ -242,10 +244,15 @@ build instead, naming each `.md` path explicitly. Confirm it survives the
 first real deployment: `curl -sI https://<preview>/docs/quickstart.md` should
 report `text/markdown`.
 
-Enumerating costs one of Cloudflare's **100** `_headers` rules per page, so
-the build fails at 90 with instructions to switch to the single documented
-rule `/*.md` (Cloudflare's `_headers` uses `_redirects`' matching, allows one
-splat, and documents `/*.jpg` as an example). Enumeration is the default only
+Enumerating costs one `_headers` rule per page, so the build fails at **90**
+with instructions to switch to the single documented rule `/*.md`
+(Cloudflare's `_headers` uses `_redirects`' matching, allows one splat, and
+documents `/*.jpg` as an example). That 90 is a margin under Cloudflare
+Pages' documented cap of 100 rules, which is where the constant came from.
+**The Workers `_headers` cap was not confirmed** when this site was retargeted
+— `_redirects`' Workers caps were (see [Redirects](#redirects)), `_headers`'
+was not — so the guard is left where it is, which is conservative either way:
+46 rules against a 90 limit. Enumeration is the default only
 because it is generated from the files actually emitted, which proves the
 rules match the output instead of asserting a pattern. A hand-added
 `public/_headers` also fails the build rather than silently replacing all 46
@@ -331,8 +338,12 @@ To turn it on:
 
 1. Cloudflare dashboard, Web Analytics, add a site for `docs.kiln.app`.
 2. Copy the site token out of the snippet it shows you.
-3. In the Pages project, set `CLOUDFLARE_ANALYTICS_TOKEN` as a build
-   environment variable (production and preview).
+3. In the Worker's **Settings → Build → Variables and Secrets**, set
+   `CLOUDFLARE_ANALYTICS_TOKEN` as a build-time variable. Workers Builds
+   settings are dashboard/API only — nothing about them can be committed to
+   this repo. If the dashboard offers separate production and non-production
+   build variables, set both; whether it does was not confirmed when this site
+   was retargeted.
 
 Alternatively paste the token into the `CLOUDFLARE_ANALYTICS_TOKEN` fallback
 at the top of `astro.config.mjs`. Confirm afterwards that `beacon.min.js`
@@ -359,7 +370,7 @@ that lives **outside this repo**, and it already redirects today. So
 
 Every URL GitBook served has to keep working. `redirects.csv` is the record of
 what those URLs are; `public/_redirects` is generated from it and read by
-Cloudflare Pages.
+Cloudflare Workers, which supports `_redirects` natively for static assets.
 
 ```csv
 old_path,new_path,status,source
@@ -411,7 +422,74 @@ npm run redirects:check    # fail if public/_redirects is stale (CI gate)
 ```
 
 `public/_redirects` is committed, so deploying needs nothing but `astro build`
-and Cloudflare Pages needs no Python.
+and the Cloudflare build needs no Python.
+
+**The Workers limits**, which are the ones that apply now: **2,000 static
+rules plus 100 dynamic ones**, 2,100 in total, and 1,000 characters per line.
+We emit 88 static rules and no dynamic ones. `MAX_RULES` in
+`scripts/build_redirects.py` is 2,000, which matches the static cap.
+
+Two documented Workers behaviours worth knowing before editing rules:
+
+- **A redirect beats a static asset at the same path.** Cloudflare: "redirects
+  are always followed, regardless of whether or not an asset matches the
+  incoming request". So a rule whose `old_path` is also a real page shadows
+  that page — which is why `_alias_rows` refuses to generate one, and why a
+  hand-added row needs the same care. See
+  [Adding to the inventory](#adding-to-the-inventory).
+- **Redirects execute before headers**, and the top-most matching rule wins.
+  Static rules should precede dynamic ones; the generator emits static rules
+  only, so this is for hand-added rows.
+
+Redirects are not applied to responses a Worker generates, which does not
+arise here — there is no Worker code, only static assets.
+
+#### `_redirects` runs before `html_handling`, so the slashless rules are load-bearing
+
+**Observed on a real Workers preview deployment**, not read in the docs:
+Cloudflare documents that redirects execute before *headers*, and is silent on
+their order against `html_handling: auto-trailing-slash`. Two runs settle it.
+
+First, locally under `wrangler dev` (Wrangler 4.170.0, Cloudflare's own local
+Workers runtime) against a built `dist` and the repo-root `wrangler.jsonc`:
+
+| Request | Result | What ran |
+| --- | --- | --- |
+| `/docs/agents` *(has a `_redirects` rule)* | **301** → `/docs/agents/` | our rule |
+| `/docs/quickstart` with its rule deleted from a scratch `_redirects` | **307** → `/docs/quickstart/` | `html_handling` alone |
+
+Then on a Workers Builds **preview of this branch**
+(`claude-spec-implement-3iykb2-kiln-docs.scosman.workers.dev`, built from
+`20774a3`, checked 2026-12-01), against all 48 URLs of the live GitBook
+sitemap: **47 of 48 pass** — `/` → 200, every slashless page path → **301**
+(never 307) to its slashed form, which answers 200, and the chain
+`/docs/prompts/automatic-prompt-optimizer` → 301 → `/docs/harness-tuner/` →
+200. Identical to the local run.
+
+**So the 44 slashless `sitemap` rules are load-bearing, not belt-and-braces.**
+It would be easy to assume `html_handling` makes them redundant — the page
+resolves either way — and the assumption is wrong in the way that matters.
+Normalisation answers **307**, a *temporary* redirect; our rules answer the
+**301** in the CSV's `status` column. A permanent redirect is what transfers
+search ranking from the GitBook URLs, and a 307 does not. Deleting a slashless
+rule would leave the URL working and silently stop it passing ranking on.
+
+Two corollaries:
+
+- **The expected status at a slashless path is 301**, not "301 or 308". A 307
+  or 308 means our rule did not apply. `verify_redirects.mjs` would also reject
+  a temporary redirect, as it should — `--allow-temporary` exists only for a
+  deliberate [302 launch window](#if-it-goes-wrong-rolling-back).
+- **This is a preview, not the production custom domain.** A preview and
+  production serve the same assets through the same runtime, so there is no
+  particular reason to expect a difference — but step 5 of
+  [Cutover](#cutover) re-runs the verification against `docs.kiln.app` anyway,
+  and that is the run that confirms it where it matters.
+
+**What is *not* covered by that preview run:** the `.md` `Content-Type`. It was
+not part of it, so `_headers` on the wire is still only a `wrangler dev`
+measurement (200 `text/markdown; charset=utf-8`). That is why
+[Verifying a deployment](#verifying-a-deployment) still checks it.
 
 ### Verifying
 
@@ -438,17 +516,17 @@ npm run verify:redirects -- --base-url http://localhost:4321 --dist dist
 ```
 
 `astro preview` does not implement `_redirects` — that file means nothing
-outside Cloudflare Pages — so `--dist` is needed to apply the rules locally
+outside Cloudflare — so `--dist` is needed to apply the rules locally
 before each request. **Drop `--dist` when checking a real deployment:**
 
 ```sh
-npm run verify:redirects -- --base-url https://<preview>.pages.dev
+npm run verify:redirects -- --base-url https://<preview>-kiln-docs.<subdomain>.workers.dev
 ```
 
 Without it the server has to do the redirecting itself, which is the thing
 actually being tested. A path passes if it returns 200, or redirects
-permanently (301 or 308 — Cloudflare's own trailing-slash normalisation uses
-308) to something that returns 200.
+permanently (301 or 308 — Workers' own `html_handling: auto-trailing-slash`
+normalisation uses 308) to something that returns 200.
 
 Every source path is held to the destination `redirects.csv` names for it, so a
 rule that is missing, or that points at the wrong page, fails even when the
@@ -821,7 +899,7 @@ build tells you to.
 ```sh
 npm run qa                                   # static: the content sources
 npm run qa -- --browser                      # + a real Chromium render of every built page
-npm run qa -- --browser --base-url https://<preview>.pages.dev
+npm run qa -- --browser --base-url https://<preview>-kiln-docs.<subdomain>.workers.dev
 ```
 
 `scripts/qa_pages.mjs` is the migration's substitute for a baseline. Phase 1 was
@@ -915,8 +993,10 @@ npm run verify:redirects -- --dist dist
 ```
 
 Node comes from `.nvmrc` **at the repo root**, which is also the file
-Cloudflare Pages reads — one pin, so CI cannot pass on a Node the deploy will
-not use.
+Cloudflare Workers Builds reads — one pin, so CI cannot pass on a Node the
+deploy will not use. Workers Builds reads it from its configured *Root
+directory*, which is unset for this project and therefore the repo root; see
+[Project settings](#project-settings) for what moving it would cost.
 
 `npm run qa` is deliberately absent: the half of it worth gating needs a
 browser, and CI has none — see [Page QA](#page-qa).
@@ -953,10 +1033,11 @@ than alongside it.
   is wired up.
 - **Analytics is wired but off.** It needs a Cloudflare Web Analytics site
   token — see [Analytics](#analytics).
-- **There is no Cloudflare Pages project yet.** Everything the deployment needs
-  is committed and CI is green, but nobody has created the project or seen a
-  real preview — see
-  [Deploying to Cloudflare Pages](#deploying-to-cloudflare-pages).
+- **Nobody has seen a real deployment of this site.** The Cloudflare Workers
+  project exists and `wrangler.jsonc` builds, but no preview has been served,
+  so every host-side behaviour — `_redirects`, `_headers`, the trailing-slash
+  status — is documented rather than observed. See
+  [Deploying to Cloudflare Workers](#deploying-to-cloudflare-workers).
 - **The GitBook converter is still here, and is meant to be deleted.**
   Reconciliation is up to date as of `origin/main` `2e4a884` — no GitBook page
   is outstanding — but `scripts/gitbook_to_starlight.py` and
@@ -1025,12 +1106,45 @@ does not depend on the dev server.
 does not resolve. Check the number of `../` segments and check the filename for
 spaces — see [Images](#images).
 
-## Deploying to Cloudflare Pages
+## Deploying to Cloudflare Workers
 
 `npm run build` emits a fully static `site/dist`. There is no server, no
 database and no external search service — Pagefind is built at build time — so
 deployment is "upload a directory", plus three text files Cloudflare reads out
 of it: `_redirects`, `_headers` and `404.html`.
+
+**This site deploys to Cloudflare Workers with static assets, not to Cloudflare
+Pages.** Cloudflare is folding Pages into Workers, and the project was created
+as a Worker. Three consequences run through the rest of this section, because
+they are the places where Workers is not Pages:
+
+- **`wrangler.jsonc` at the repo root is the deployment config**, and it is
+  committed. Pages had no committed config beyond `pages_build_output_dir`;
+  Workers reads `assets.directory`, `not_found_handling` and `html_handling`
+  from this file. Build *settings* — the build command, the deploy and preview
+  commands, the Root directory, build variables — are **dashboard/API only**
+  and cannot be committed. See [Project settings](#project-settings).
+- **There is no GitHub Deployment and no `deployment_status` event.** Workers
+  Builds' GitHub integration gives a pull request comment listing the Preview
+  URLs, and a check run. Nothing else. So deployment verification is a manual
+  workflow dispatch — see
+  [Verifying a deployment](#verifying-a-deployment).
+- **A custom domain on Workers requires the zone's nameservers to be on
+  Cloudflare**, and cannot be attached from the dashboard over an existing
+  `CNAME`. Both matter at cutover, because `docs.kiln.app` is a live `CNAME` to
+  GitBook today — see [Cutover](#cutover) step 4.
+
+`_redirects` and `_headers` are supported natively, with the same file format
+Pages used. The Workers limits are in [Redirects](#redirects); they are not the
+Pages numbers.
+
+**No `.assetsignore`.** The migration guide calls for one because Pages
+excluded `node_modules`, `.DS_Store` and `.git` from an upload automatically
+and Workers does not. It does not apply here: `assets.directory` is
+`./site/dist`, which is Astro's build output and nothing else — it is
+`.gitignore`d, nothing installs into it, and `npm run build` writes it from
+scratch. Add one if that ever stops being true, i.e. if the assets directory is
+ever pointed at a directory a human also works in.
 
 **Every command in this section runs from `site/`, not the repo root**, against
 an installed tree:
@@ -1051,14 +1165,14 @@ space is deleted.
 ### Before cutover: things only a human can do
 
 None of these can be done from a sandbox. They are ordered so that each one is
-possible when you reach it: the expiring ones first, then the Pages project,
-then everything that needs the project to exist.
+possible when you reach it: the expiring ones first, then the Worker's
+settings, then everything that needs the deployment to work.
 
 #### Group 1 — while GitBook is still live
 
 **Everything in this group is a question only the live `docs.kiln.app` can
 answer, and deleting the GitBook space destroys the answer permanently.** None
-of it depends on the Pages project or on DNS, so do it *now*, even if cutover
+of it depends on the Worker or on DNS, so do it *now*, even if cutover
 is weeks away. Doing it early is also what makes the redirect map right *at*
 cutover rather than patched afterwards.
 
@@ -1147,43 +1261,60 @@ redone.
 
 #### Group 2 — set up the deployment
 
-- [ ] **Create the Cloudflare Pages project** and connect it to this repo, with
-      the settings in [Project settings](#project-settings). Nothing below can
-      be checked until this exists.
+The Worker itself exists. What is left is the settings that cannot be
+committed, and one confirmation.
+
+- [ ] **Check the Worker's build settings against
+      [Project settings](#project-settings).** The project was created already;
+      the point of this item is that the build command, the deploy and preview
+      commands and the Root directory are dashboard-only, so nothing in git
+      proves they are right. The Root directory coupling is the one that bites:
+      get it wrong and the build fails looking for `wrangler.jsonc`.
+- [ ] **Enable Preview Builds**, in **Settings → Build → Branch control →
+      Enable Preview Builds**. Without it, non-production branches do not get a
+      Preview URL and there is nothing for
+      [Verifying a deployment](#verifying-a-deployment) to check.
+
+      Two traps here. A project connected to Git **before** Worker Previews
+      existed needs a one-time switch in Settings → Builds, and **it is
+      irreversible** — read the dashboard's own wording before clicking.
+      And the PR comment says "No Preview URL" rather than failing if Wrangler
+      is older than **4.135.0** or if no host is enabled, so make sure the
+      Worker has either `workers.dev` or a custom domain turned on.
 - [ ] **Set the Cloudflare Web Analytics token** while you are in the
       dashboard. Create a Web Analytics site for `docs.kiln.app`, then set
-      `CLOUDFLARE_ANALYTICS_TOKEN` as a Pages build environment variable, on
-      **both** production and preview. Without it the site deploys with no
-      analytics at all — see [Analytics](#analytics).
-- [ ] **Confirm the deployment checks actually ran on the first preview.**
-      `.github/workflows/verify-preview.yml` is triggered by
-      `deployment_status`, which has never fired here because there was no
-      Pages project when it was written.
+      `CLOUDFLARE_ANALYTICS_TOKEN` as a build variable under **Settings → Build
+      → Variables and Secrets**. Without it the site deploys with no analytics
+      at all — see [Analytics](#analytics).
+- [ ] **Confirm the first build produced a PR comment and a check run**, and
+      that the comment carries a Preview URL.
 
-      **Present and green is not the same as run.** `deployment_status` fires
-      on every state transition, and the job's condition lets only a
-      *successful* deployment, in an environment named for Cloudflare, through.
-      So a perfectly healthy deploy produces several workflow runs whose
-      "Verify a deployment" job is **Skipped** — and a skipped job reports
-      success. A broken setup looks identical at a glance.
+      This is the Workers replacement for an item that used to read "confirm
+      `deployment_status` fired". It does not fire, and cannot: **Workers
+      Builds does not create GitHub Deployments.** Its GitHub integration
+      produces exactly two artifacts — a pull request comment listing the
+      Preview URLs, and a check run — so those are what to look at. The dead
+      trigger has been removed from
+      `.github/workflows/verify-preview.yml`; the workflow is manual now, by
+      design, and the reasoning is in a comment at the top of that file.
 
-      What to look for: a run in which "Verify a deployment" **executed its
-      steps**, with "Every inventoried URL resolves on the deployment" showing
-      `182 paths` and green. Two ways it can be missing, with different fixes:
+      What to look for, on the first pull request after the Worker is
+      connected:
 
-      - **No "Verify deployment" runs exist at all.** Cloudflare's GitHub App
-        is not creating Deployments — re-authorize the Pages integration, and
-        check the workflow is on `main`. Nothing about this repo will fix it.
-      - **Runs exist but the job is Skipped in every one.** The job condition
-        is not matching. The deployment's `environment` is the first thing to
-        check: the workflow expects a name ending in `Preview` or
-        `Production`. Cloudflare spells it `<project-name> (Preview)`, but that
-        was never verified against a real payload and no linter checks it.
-        Open the run's `deployment_status` payload, read the actual name, and
-        adjust the condition.
+      - **A pull request comment from Cloudflare** with a Preview URL in it. If
+        it says "No Preview URL", the cause is one of the two in the Preview
+        Builds item above (Wrangler below 4.135.0, or no host enabled) — not
+        anything in this repo.
+      - **A check run** for the build on the PR's checks list.
+      - **No comment and no check run at all**: the GitHub integration is not
+        connected. Re-authorize it in the dashboard. Nothing in this repo will
+        fix it.
 
-      Until either is settled, run the workflow by hand — see
-      [Verifying a deployment](#verifying-a-deployment).
+      Then run the verification by hand against the Preview URL from that
+      comment — see [Verifying a deployment](#verifying-a-deployment). Record
+      the status the slashless-path step reports (301 or 308); it settles an
+      open question in
+      `specs/projects/gitbook-to-starlight-migration/phase_plans/phase_4.md`.
 
 #### Group 3 — before the site becomes the public one
 
@@ -1195,10 +1326,14 @@ redone.
 - [ ] **Read the two descriptions nobody at Kiln wrote.**
       `docs/structured-data-json.md` and `docs/keyboard-shortcuts.md` had none
       in GitBook, so the copy in them is ours. Thirty seconds each.
-- [ ] **Check the static-redirect rule cap against current Cloudflare docs.**
-      `MAX_RULES` in `scripts/build_redirects.py` is 2,000, taken from the
-      architecture with a note to confirm it. We emit 88, so the margin is
-      large and this is bookkeeping rather than risk.
+- [ ] ~~**Check the static-redirect rule cap against current Cloudflare
+      docs.**~~ **Done, from the docs rather than the account.** Workers allows
+      **2,000 static redirects plus 100 dynamic ones**, 2,100 in total, at
+      1,000 characters per line. `MAX_RULES` in `scripts/build_redirects.py` is
+      2,000, which matches; we emit 88 static rules and no dynamic ones. The
+      `_headers` cap was *not* confirmed for Workers — see
+      [Machine-readable output](#machine-readable-output) — but the build's own
+      guard stops at 90 and the corpus needs 46.
 - [ ] **Write down the DNS record `docs.kiln.app` has today** — type, name,
       target, proxy status, TTL — verbatim, somewhere you will still have it in
       a hurry. It is the only thing that gets you back to GitBook, and once
@@ -1220,24 +1355,109 @@ has on file.
 
 ### Project settings
 
+Split in two, and the split matters: **what is committed** is in
+`wrangler.jsonc`; **what is dashboard-only** is in the Worker's settings.
+Cloudflare is explicit that "neither Wrangler configuration nor
+`cloudflare.config.ts` stores Workers Builds settings", so the table below
+cannot be moved into the repo.
+
+#### Committed: `wrangler.jsonc` at the repo root
+
+```jsonc
+{
+  "name": "kiln-docs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site/dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "previews": {},
+  "preview_urls": true
+}
+```
+
+- **`name` must match the Worker's name in the dashboard.** If it does not, the
+  build fails. This is the first thing to check against a build that fails
+  before it runs the build command.
+- **`not_found_handling: "404-page"` has to be explicit.** Pages inferred it
+  from the presence of `404.html`; Workers does not. Without it a URL with no
+  asset gets Workers' default rather than `site/dist/404.html`.
+- **`html_handling: "auto-trailing-slash"`** matches `trailingSlash: 'always'`
+  and `build.format: 'directory'` in `astro.config.mjs` — every page is
+  `path/index.html`. See [Trailing slashes](#trailing-slashes).
+- **`previews: {}` plus `preview_urls: true`** is the pairing the Pages
+  migration guide gives for preview URLs. The dashboard switch in
+  [group 2](#group-2--set-up-the-deployment) is the other half.
+- **No `routes`.** The production custom domain is attached during
+  [Cutover](#cutover), deliberately not committed — committing it would move
+  `docs.kiln.app` off GitBook the moment a production build ran.
+
+#### Dashboard-only: the Worker's build settings
+
 | Setting | Value |
 | --- | --- |
-| Build command | `cd site && npm run build` |
-| Build output directory | `site/dist` |
-| Root directory | *(repo root — leave unset)* |
-| Node version | From `.nvmrc` at the repo root. Set `NODE_VERSION` to the same value as a belt-and-braces fallback: some Pages projects default to a Node far older than Astro 7's floor of 22.12. |
-| Environment variables | `CLOUDFLARE_ANALYTICS_TOKEN`, on **both** production and preview — see [Analytics](#analytics). |
+| Build command | `cd site && npm ci && npm run build` |
+| Deploy command | `npx wrangler deploy` *(production branch)* |
+| Preview command | `npx wrangler preview` *(every other branch)* |
+| Root directory | *(leave unset — the repo root)* |
+| Node version | From `.nvmrc` at the repo root. `NODE_VERSION` as a build variable is the documented alternative, and a belt-and-braces fallback if the pin is ever not honoured. |
+| Build variables | `CLOUDFLARE_ANALYTICS_TOKEN` — see [Analytics](#analytics). |
+| Branch control | Preview Builds **enabled** — see [group 2](#group-2--set-up-the-deployment). |
 
-`.nvmrc` lives at the repo root rather than in `site/` precisely because the
-build command starts from the repo root, so that is where Cloudflare looks. CI
-reads the same file.
+The deploy and preview commands coexist in one project: the production branch
+runs the deploy command, every other branch runs the preview command. There is
+no second project for previews.
 
-Preview deployments are on by default for pull requests once the repo is
-connected; production builds from `main`.
+#### Root directory is coupled to three files, and this is the arrangement that works
+
+**Root directory is where Workers Builds looks for `wrangler.jsonc`, for
+`.nvmrc`/`.node-version`, and for `package.json`'s `packageManager` field.**
+It is also where the build command runs. So the setting is not a cosmetic
+path — it moves three lookups at once, and the two coherent arrangements are:
+
+| Root directory | `wrangler.jsonc` | `assets.directory` | `.nvmrc` | Build command |
+| --- | --- | --- | --- | --- |
+| **unset — what we use** | repo root | `./site/dist` | repo root | `cd site && npm ci && npm run build` |
+| `site` | `site/wrangler.jsonc` | `./dist` | **`site/.nvmrc`** | `npm ci && npm run build` |
+
+**The unset arrangement is the supported one here.** It is what the repo is
+laid out for and what has been seen to build. Nothing about it is a workaround:
+the repo root is also where CI reads `.nvmrc` from, so there is one Node pin
+for the deploy and for `ci.yml`.
+
+**If anyone ever sets Root directory to `site`, all three have to move
+together.** `wrangler.jsonc` into `site/` with `assets.directory` changed to
+`./dist`, `.nvmrc` into `site/` — a repo-root one stops being read, which is
+the half that is easy to miss, because the build does not fail, it quietly
+builds on the image's default Node — and the `cd site` dropped from the build
+command. `ci.yml`'s `node-version-file` would need the same move. **Do not mix
+the two rows.**
+
+Astro 7 needs Node ≥ 22.12 (`site/package.json` `engines`). The build image's
+default is 24.22.1, with 22.23.4 and 24.22.1 preinstalled, so a pin that is not
+being read still builds — which is exactly why the `.nvmrc` location is worth
+getting right rather than inferring from a green build.
 
 The build needs **no Python**. `public/_redirects` is committed rather than
 generated at deploy time, so the rules that ship are the rules reviewable in
 git, and `npm run redirects:check` in CI is what keeps the two in step.
+
+#### Build variables Pages had and Workers does not
+
+If anything ever reaches for Cloudflare's own build-time variables: they are
+renamed, and one is gone. `CF_PAGES` → `WORKERS_CI`, `CF_PAGES_BRANCH` →
+`WORKERS_CI_BRANCH`, `CF_PAGES_COMMIT_SHA` → `WORKERS_CI_COMMIT_SHA`, and
+**`CF_PAGES_URL` has no Workers equivalent at all** — there is no build-time
+variable that tells the build its own deployment URL.
+
+Nothing in this repo's own sources, scripts, config or workflows reads any of
+them today — only `node_modules/ci-info`'s vendor list mentions `CF_PAGES`, and
+that is a lookup table, not a dependency on the variable — so the retarget
+needed no change for this. It is recorded because
+"inject the preview URL at build time" is an obvious-looking idea that Workers
+cannot do, and the alternative is the manual dispatch in
+[Verifying a deployment](#verifying-a-deployment).
 
 ### The pre-cutover check
 
@@ -1289,43 +1509,80 @@ gate the DNS move.
 ### Verifying a deployment
 
 Everything CI can prove offline, it already has. What is left needs the real
-host: whether Cloudflare applies `_redirects`, whether it honours `_headers`,
-and which of a static asset and a redirect rule wins.
+host: whether Workers applies `_redirects`, whether it honours `_headers`, and
+whether `html_handling` normalisation or a `_redirects` rule reaches a
+slashless path first.
 
-`.github/workflows/verify-preview.yml` runs those three checks — the redirect
-verifier without `--dist`, so the *server* has to do the redirecting; the
-`Content-Type` on a `.md` endpoint; and the status a slashless path answers
-with. Trigger it by hand from the Actions tab against any deployment URL:
+#### Where the preview URL comes from
+
+Workers Builds comments on the pull request with the Preview URLs, and writes a
+check run. **Those two are the whole of its GitHub integration** — it creates
+no GitHub Deployment, so there is no `deployment_status` event and nothing in
+GitHub Actions starts by itself when a preview goes up. Read the URL off the
+comment.
+
+Two shapes, and the difference matters when a push may land mid-check:
+
+| Shape | What it points at |
+| --- | --- |
+| `https://<preview-name>-kiln-docs.<subdomain>.workers.dev` | Always the **latest** deployment for that preview. |
+| `https://<deployment-id>-kiln-docs.<subdomain>.workers.dev` | Pinned to **one** deployment. Prefer this one for verification. |
+
+**How `<preview-name>` derives from a branch name is not documented.** One
+observed data point, from this branch's own preview: `claude/spec-implement-3iykb2`
+became `claude-spec-implement-3iykb2` — the `/` became `-` — giving
+`claude-spec-implement-3iykb2-kiln-docs.scosman.workers.dev`. **That is one
+branch name, not a rule**: it says nothing about length limits, truncation,
+case folding or any other character. So do not construct either URL by hand;
+copy it from the PR comment.
+
+#### Running the checks
+
+`.github/workflows/verify-preview.yml` runs the three host-side checks — the
+redirect verifier without `--dist`, so the *server* has to do the redirecting;
+the `Content-Type` on a `.md` endpoint; and the status a slashless path answers
+with. **It is manual only**, because the automatic trigger it used to carry
+depended on Pages creating GitHub Deployments:
 
 > Actions → **Verify deployment** → Run workflow → paste the URL
 
 **Run it from the branch that produced the deployment.** The URL is checked
 against the `redirects.csv` in whatever ref you dispatch from — dispatching
 from `main` against a PR's preview compares one commit's inventory with another
-commit's site, and any disagreement is reported as a redirect failure. The
-automatic trigger has no such trap: it checks out
-`github.event.deployment.sha`, the commit that was actually deployed.
+commit's site, and any disagreement is reported as a redirect failure. There is
+no automatic path with no such trap any more; the dispatch ref *is* the
+inventory, so choose it deliberately.
 
 Or run the same checks locally, from `site/`, with `URL` set to the deployment
-you are checking — a `*.pages.dev` preview, or `https://docs.kiln.app` once
+you are checking — a `*.workers.dev` preview, or `https://docs.kiln.app` once
 DNS has moved:
 
 ```sh
-URL=https://<preview>.pages.dev
+URL=https://<deployment-id>-kiln-docs.<subdomain>.workers.dev
 
 npm run verify:redirects -- --base-url "$URL"
 curl -sS -o /dev/null -w '%{content_type}\n' "$URL/docs/quickstart.md"  # want: text/markdown
-curl -sS -o /dev/null -w '%{http_code}\n'    "$URL/docs/quickstart"     # want: 301, or 308
+curl -sS -o /dev/null -w '%{http_code}\n'    "$URL/docs/quickstart"     # want: 301
 ```
 
 No `--dist` on the verifier, deliberately: the server has to do the redirecting
 for this run to say anything the offline check has not already said.
 
-That last one is the open question from the migration: a **301** means our
-`_redirects` rule ran, a **308** means Cloudflare's own trailing-slash
-normalisation got there first. Both are fine. A **200** is not — it would mean
-Cloudflare serves the page at a URL that disagrees with its own canonical tag,
-and the verifier above fails on it too.
+**That last one wants a 301, and only a 301.** On a real Workers preview our
+`_redirects` rule runs before `html_handling` normalisation, so a slashless
+legacy URL answers the 301 the CSV asks for — see
+[`_redirects` runs before `html_handling`](#_redirects-runs-before-html_handling-so-the-slashless-rules-are-load-bearing).
+What each other answer would mean:
+
+| Status | Meaning |
+| --- | --- |
+| **301** | Our rule ran. What we expect, and what transfers ranking. |
+| **302** | Our rule ran, during a deliberate [302 launch window](#if-it-goes-wrong-rolling-back). Fine *if* that window is open; otherwise check `redirects.csv`'s `status` column. |
+| **307** or **308** | **Our rule did not apply** — `html_handling` normalisation answered instead. The URL still resolves, so nothing looks broken, but the redirect is temporary and passes no ranking. Check `dist/_redirects` shipped. |
+| **200** | A surprise, and a contradiction of documented behaviour: Workers says "redirects are always followed, regardless of whether or not an asset matches the incoming request". It would mean Cloudflare is serving the page at a URL that disagrees with its own canonical tag. The verifier fails on it too. |
+
+The first real deployment is still the thing that confirms the ordering on the
+edge rather than in the local runtime, so **write the status down** either way.
 
 The browser sweep is worth pointing at a deployment too. `--base-url` needs
 `--browser`; on its own it is refused rather than quietly ignored, because
@@ -1356,11 +1613,41 @@ from step 4 on, see [If it goes wrong](#if-it-goes-wrong-rolling-back).
 3. **Deploy to preview and verify it**, per
    [Verifying a deployment](#verifying-a-deployment). Do not skip the manual
    look at the 404 page and search.
-4. **Add `docs.kiln.app` as a custom domain** on the Pages project, and let it
-   issue the certificate. If the `kiln.tech` zone is already on Cloudflare this
-   also writes the DNS record, replacing whatever pointed at GitBook — which is
-   why you wrote that record down first. If the zone is elsewhere, Cloudflare
-   gives you a `CNAME` to `<project>.pages.dev` to set there.
+4. **Attach `docs.kiln.app` to the Worker as a Custom Domain**, and let it
+   issue the certificate. **Read all of this step before starting it** — on
+   Workers it is not the same action it was on Pages.
+
+   **Check the nameservers first, because this step is impossible without
+   them.** Cloudflare: "unlike Pages, Workers does not support any domain whose
+   nameservers are not managed by Cloudflare." Pages would hand you a `CNAME`
+   to set at an external DNS provider; **Workers will not**. So if `kiln.app`'s
+   nameservers are somewhere other than Cloudflare, moving them is a
+   prerequisite to this step and a separate piece of work with its own
+   rollback — stop here and do that first. There is no external-DNS path to
+   fall back on.
+
+   **Use Wrangler, not the dashboard, for this hostname.** The dashboard path
+   is Workers & Pages → the Worker → Domains → Custom Domains and Routes →
+   **+ Add Domain**, and it is the right path for a fresh hostname. It will not
+   work for this one: **the dashboard refuses to add a Custom Domain on a
+   hostname that already has a `CNAME` record, and `docs.kiln.app` is a live
+   `CNAME` to GitBook.** Wrangler can replace the existing record; the
+   dashboard cannot. So add it to `wrangler.jsonc` and deploy:
+
+   ```jsonc
+   "routes": [{ "pattern": "docs.kiln.app", "custom_domain": true }]
+   ```
+
+   This is the one thing in `wrangler.jsonc` that is deliberately **not
+   committed ahead of time** — committing it would move `docs.kiln.app` off
+   GitBook the moment any production build ran, which is this step happening by
+   accident at a time nobody chose. Commit it as part of cutover, when you mean
+   it.
+
+   Custom Domains do their own DNS and certificate management, so replacing the
+   GitBook record is Cloudflare's doing rather than a second action of yours —
+   **which is why you wrote that record down first.** It is not shown anywhere
+   afterwards.
 
    **Give the certificate fifteen minutes before concluding anything.** A TLS
    error or a Cloudflare error page in the first few minutes after a custom
@@ -1373,7 +1660,7 @@ from step 4 on, see [If it goes wrong](#if-it-goes-wrong-rolling-back).
    npm run qa -- --browser --base-url https://docs.kiln.app
    ```
 
-   No `--dist`. A rule that worked on `*.pages.dev` and not on the custom
+   No `--dist`. A rule that worked on `*.workers.dev` and not on the custom
    domain would be a surprise, but this is a two-minute check and it is the
    last point at which a rollback is cheap.
 
@@ -1410,16 +1697,18 @@ Rollback is putting the old DNS record back. It works because step 8 has not
 happened — GitBook is still serving, and the only thing that changed is where
 the name points.
 
-1. **Remove `docs.kiln.app` as a custom domain** on the Pages project first,
-   so Cloudflare stops claiming the hostname. Doing this before touching DNS is
+1. **Detach `docs.kiln.app` from the Worker first**, so Cloudflare stops
+   claiming the hostname: remove the `routes` entry from `wrangler.jsonc` and
+   deploy, or remove the Custom Domain in Workers & Pages → the Worker →
+   Domains → Custom Domains and Routes. Doing this before touching DNS is
    deliberate: with the domain still attached, Cloudflare may re-assert its own
    record, and a rollback that appears not to take is the worst thing to be
-   debugging at that moment. **Unconfirmed against a real Pages project** — if
-   it turns out the custom domain must go second, the order here is the thing
-   to fix.
+   debugging at that moment. **Unconfirmed against a real deployment** — if it
+   turns out the custom domain must go second, the order here is the thing to
+   fix.
 2. **Restore the DNS record you wrote down** in group 3. If Cloudflare replaced
-   it when you added the custom domain, delete the Pages record and recreate
-   the original.
+   it when you attached the Custom Domain, delete the record Cloudflare wrote
+   and recreate the original.
 3. **Wait out the TTL.** This is the 60 seconds you set a day ahead, not the
    hour it may have been before.
 4. Confirm with a resolver you have not used yet — `curl -sSI
