@@ -210,6 +210,12 @@ styling.
 A group starts open if it contains the current page or is not marked
 `collapsed`, so the section you are reading is always expanded.
 
+One entry's position is a guess: **OpenEnv**, last in the Evals group.
+`/docs/evals-and-specs/openenv` was authored in GitBook's editor and never
+synced to git, so it reached this repo as supplied text with no sidebar context
+— GitBook's own ordering for it is not recorded anywhere we can read. Last in
+its section is the safe default; move it if someone knows better.
+
 `src/styles/custom.css` carries one workaround for that sidebar. The theme
 gives links a fixed `30px` height against a `22.4px` line-height, so labels
 wrapping to two lines overflow their box and collide with the next entry —
@@ -232,7 +238,7 @@ reproduced here.
 | `/llms.txt` | Index, in the [llmstxt.org](https://llmstxt.org/) shape: what this project is, plus links to the two full-text files. |
 | `/llms-full.txt` | Every page, concatenated. |
 | `/llms-small.txt` | The same with notes, tips and `<details>` blocks stripped. |
-| `/docs/quickstart.md` | One page's markdown, at its own URL plus `.md`. One route, `src/pages/[...slug].md.ts`, covers all 46. |
+| `/docs/quickstart.md` | One page's markdown, at its own URL plus `.md`. One route, `src/pages/[...slug].md.ts`, covers all 47. |
 | `/robots.txt` | Points crawlers at `sitemap-index.xml`. |
 
 **`Content-Type` comes from `dist/_headers`, not from the endpoint.** Astro's
@@ -252,10 +258,10 @@ Pages' documented cap of 100 rules, which is where the constant came from.
 **The Workers `_headers` cap was not confirmed** when this site was retargeted
 — `_redirects`' Workers caps were (see [Redirects](#redirects)), `_headers`'
 was not — so the guard is left where it is, which is conservative either way:
-46 rules against a 90 limit. Enumeration is the default only
+47 rules against a 90 limit. Enumeration is the default only
 because it is generated from the files actually emitted, which proves the
 rules match the output instead of asserting a pattern. A hand-added
-`public/_headers` also fails the build rather than silently replacing all 46
+`public/_headers` also fails the build rather than silently replacing all 47
 rules; the error says how to merge them.
 
 The first three come from the
@@ -271,7 +277,7 @@ HTML page would satisfy "the URL still resolves" while handing an agent
 exactly the thing it asked not to get, so they are served for real. They are
 not in `sitemap.xml` — GitBook did not advertise them either — but they are in
 `redirects.csv` as identity rows, which is what makes `verify_redirects.mjs`
-check that all 46 were actually built.
+check that all 47 were actually built.
 
 The landing page has no `.md` form. It is a splash page whose body is JSX
 rather than prose, and the mechanical spelling would be `/.md`.
@@ -297,7 +303,7 @@ blob does not have, so the two files differ by that one byte. Their
 frontmatter differs by more: `src/lib/frontmatter.mjs` quotes every scalar
 (`title: "Evaluate RAG Accuracy: Q&A Evals"`), matching what
 `gitbook_to_starlight.py` writes into the content files, while the theme
-interpolates the title raw. Two of the 46 titles and descriptions contain YAML
+interpolates the title raw. Two of the 47 titles and descriptions contain YAML
 metacharacters, so the theme's blob is not parseable frontmatter for those
 pages. That is the theme's to fix; the endpoints are correct.
 
@@ -324,7 +330,7 @@ a "K" tile in the site's own palette, because there is no Kiln logo anywhere
 in this repo or its history. Dropping in the real brand assets is a file swap:
 `favicon.svg` is hand-editable, and the OG image's wording and colours are
 constants at the top of the generator. Starlight links `/favicon.svg` from
-every page whether or not it exists, so the placeholder is what stops 48 pages
+every page whether or not it exists, so the placeholder is what stops 49 pages
 404ing on it.
 
 ## Analytics
@@ -401,8 +407,8 @@ the `.md` endpoints were built. Note what that does and does not establish:
 GitBook is *recorded* as serving a markdown copy of every page, but nobody has
 fetched one, so `/docs/quickstart.md` is our reading of the spelling rather
 than an observed URL. These rows assert our build output, not GitBook's URL
-inventory — which is why the verifier's "182 paths" is 136 inventory paths
-plus 46 build-output assertions, not 182 old URLs.
+inventory — which is why the verifier's "185 paths" is 138 inventory paths
+plus 47 build-output assertions, not 185 old URLs.
 
 `/sitemap.xml` is a `structural` row because `@astrojs/sitemap` can only emit
 `sitemap-index.xml`; that is the URL to give Search Console, and the redirect
@@ -426,7 +432,7 @@ and the Cloudflare build needs no Python.
 
 **The Workers limits**, which are the ones that apply now: **2,000 static
 rules plus 100 dynamic ones**, 2,100 in total, and 1,000 characters per line.
-We emit 88 static rules and no dynamic ones. `MAX_RULES` in
+We emit 89 static rules and no dynamic ones. `MAX_RULES` in
 `scripts/build_redirects.py` is 2,000, which matches the static cap.
 
 Two documented Workers behaviours worth knowing before editing rules:
@@ -461,10 +467,16 @@ Workers runtime) against a built `dist` and the repo-root `wrangler.jsonc`:
 Then on a Workers Builds **preview of this branch**
 (`claude-spec-implement-3iykb2-kiln-docs.scosman.workers.dev`, built from
 `20774a3`, checked 2026-12-01), against all 48 URLs of the live GitBook
-sitemap: **47 of 48 pass** — `/` → 200, every slashless page path → **301**
+sitemap: **47 of 48 passed** — `/` → 200, every slashless page path → **301**
 (never 307) to its slashed form, which answers 200, and the chain
 `/docs/prompts/automatic-prompt-optimizer` → 301 → `/docs/harness-tuner/` →
 200. Identical to the local run.
+
+**The 48th was a real gap, not a rule problem**: `/docs/evals-and-specs/openenv`
+404ed, because that page existed in GitBook and in no branch of this repo. It
+has since been added — see
+[Adding to the inventory](#adding-to-the-inventory) for the shape of the fix,
+and note that a sitemap diff against the live site is the check that found it.
 
 **So the 44 slashless `sitemap` rules are load-bearing, not belt-and-braces.**
 It would be easy to assume `html_handling` makes them redundant — the page
@@ -546,7 +558,7 @@ in `package.json`.** Callers pass only their oracle, because the floor has to
 move in step with the inventory and a floor only some callers pass has stopped
 being a floor.
 
-It is **182** today: 136 URLs from the inventory, plus 46 `.md` endpoint
+It is **185** today: 138 URLs from the inventory, plus 47 `.md` endpoint
 identity rows that assert our own build output rather than GitBook's.
 
 **It moves in both directions, and it moves in `package.json`.** Raise it when
@@ -839,7 +851,7 @@ Every build runs
 [starlight-links-validator](https://github.com/HiDeoo/starlight-links-validator)
 over the corpus and fails on a broken internal link or a `#anchor` that no
 heading answers. This is the gate the conversion needed most: it rewrote
-relative links across 46 pages, and a link that lands nowhere looks exactly
+relative links across 47 pages, and a link that lands nowhere looks exactly
 like one that works until someone clicks it.
 
 Two settings are not the defaults:
@@ -1024,7 +1036,7 @@ than alongside it.
   Console export have not landed — see
   [Adding to the inventory](#adding-to-the-inventory) for how to merge them,
   and [group 1](#group-1--while-gitbook-is-still-live) for the deadline.
-- **The `.md` URL spelling is inferred.** The 46 `.md` endpoint rows assert what
+- **The `.md` URL spelling is inferred.** The 47 `.md` endpoint rows assert what
   this site builds, not what GitBook served; nobody has fetched one. One
   request settles it, and only while GitBook is live —
   [group 1](#group-1--while-gitbook-is-still-live).
@@ -1061,6 +1073,16 @@ than alongside it.
   and `#set-up-a-data-guide` in
   `docs/synthetic-data-generation/generating-synthetic-data.md`. See
   [Link validation](#link-validation). The other 22 were repaired.
+- **`docs/evals-and-specs/openenv.md` is a placeholder, and its original was
+  never in git.** The page exists in GitBook (in the live sitemap, `lastmod`
+  2026-11-23) and in no branch of this repo — it was authored in GitBook's
+  editor and never synced, so it would have 404ed after cutover and its content
+  would have been lost. It was added from text supplied by hand: a "coming
+  soon" line and a link to Kiln's Synthetic Worlds page. Two things follow.
+  Its real content, if GitBook ever had more than this, is only available while
+  GitBook is live. And the way it was found — diffing the live sitemap against
+  the built output — is worth repeating before decommission, because nothing
+  else in this repo can detect a page that exists only upstream.
 - **The favicon and OG image are placeholders.** There is no Kiln logo in this
   repo to build them from — see
   [Social preview and favicon](#social-preview-and-favicon).
@@ -1194,7 +1216,7 @@ redone.
       Want: `200 text/markdown` on the first. If a different candidate is the
       one that answers, the fix is one line in `src/pages/[...slug].md.ts` plus
       a `redirects.csv` refresh. If *none* answers as markdown, GitBook did not
-      serve this family at all and the 46 `.md` endpoint rows assert something
+      serve this family at all and the 47 `.md` endpoint rows assert something
       no one will ever request — harmless, but say so in the CSV rather than
       leaving the claim standing.
 
@@ -1330,10 +1352,10 @@ committed, and one confirmation.
       docs.**~~ **Done, from the docs rather than the account.** Workers allows
       **2,000 static redirects plus 100 dynamic ones**, 2,100 in total, at
       1,000 characters per line. `MAX_RULES` in `scripts/build_redirects.py` is
-      2,000, which matches; we emit 88 static rules and no dynamic ones. The
+      2,000, which matches; we emit 89 static rules and no dynamic ones. The
       `_headers` cap was *not* confirmed for Workers — see
       [Machine-readable output](#machine-readable-output) — but the build's own
-      guard stops at 90 and the corpus needs 46.
+      guard stops at 90 and the corpus needs 47.
 - [ ] **Write down the DNS record `docs.kiln.app` has today** — type, name,
       target, proxy status, TTL — verbatim, somewhere you will still have it in
       a hurry. It is the only thing that gets you back to GitBook, and once
@@ -1485,7 +1507,7 @@ proves:
 | `npm test` | The Python and JS suites: chain-flattening, duplicate detection, the redirect verifier's own logic, the QA detectors. |
 | `npm run redirects:check` | `public/_redirects` still matches `redirects.csv` — nobody hand-edited one without the other. |
 | `npm run build` | Builds, **and** every internal link resolves, the stale-anchor list is current, `dist/_headers` was written, and no unoptimized image original leaked into `dist/_astro`. |
-| `npm run verify:redirects -- --dist dist` | All 182 paths resolve when the rules in `dist/_redirects` are applied — offline, so this is about the rules, not the host. |
+| `npm run verify:redirects -- --dist dist` | All 185 paths resolve when the rules in `dist/_redirects` are applied — offline, so this is about the rules, not the host. |
 | `npm run qa` | No residual GitBook markup in the content sources. |
 
 This is the set CI runs on every PR, in the same order, **plus `npm run qa`** —
@@ -1762,7 +1784,7 @@ The Pages report lags two to three days, so the first two days showing nothing
 is not evidence of anything. Watch it for two weeks, then check again at 28
 days.
 
-**What counts as a spike.** Not the hit count — this is a 46-page docs site,
+**What counts as a spike.** Not the hit count — this is a 47-page docs site,
 and volumes are small enough that a raw count says nothing. Count **distinct
 paths**, and read them, because the two shapes of failure need different
 responses:

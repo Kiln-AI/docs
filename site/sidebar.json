@@ -82,6 +82,10 @@
           {
             "label": "Evaluate Appropriate Tool Use",
             "link": "/docs/evals-and-specs/evaluate-appropriate-tool-use/"
+          },
+          {
+            "label": "OpenEnv",
+            "link": "/docs/evals-and-specs/openenv/"
           }
         ],
         "collapsed": true
