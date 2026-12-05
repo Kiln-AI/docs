@@ -19,8 +19,15 @@
 .sl-markdown-content img {
   border-radius: 8px;
 }
+/* Narrow screenshots (a `max-width` on the figure) sit centered in the column,
+   with their captions, as they did on GitBook. */
 .sl-markdown-content figure {
-  margin: 1.5rem 0;
+  margin: 1.5rem auto;
+}
+/* And an image narrower than its figure, such as one with no max-width set,
+   centers inside it. */
+.sl-markdown-content figure img {
+  margin-inline: auto;
 }
 .sl-markdown-content figure p {
   margin: 0;
@@ -29,6 +36,7 @@
   font-size: var(--sl-text-sm);
   color: var(--sl-color-gray-3);
   margin-top: 0.5rem;
+  text-align: center;
 }
 
 /* starlight-theme-black gives sidebar links a fixed 30px height against a
@@ -42,6 +50,42 @@ a.entry-link {
      to grow it would make every row 38px, so trade it down to keep the
      intended 30px rhythm for single-line labels. */
   padding-block: calc(var(--spacing) * 1);
+}
+
+/* Collapsible groups nested among links (Fine Tuning, Evals, Tools & MCP...).
+   starlight-theme-black styles every group as a section header -- 8px padding
+   on all sides, a 32px title, a smaller muted label -- which suits the two
+   top-level groups (Docs, Developers) but not groups that sit between links:
+   each one took 48px against a link's 30px, sat 8px to the right of the links
+   around it, and read as a different kind of thing. Nested groups get the link
+   row's box, type and hover instead, and their open contents are indented
+   under a guide line so the hierarchy still shows. Top-level groups keep the
+   theme's look. */
+.sidebar-content .accordion-content details.container-sidebar-entry {
+  padding: 0;
+}
+.sidebar-content .accordion-content details > summary.entry-title {
+  height: auto;
+  min-height: 30px;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--foreground);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.sidebar-content .accordion-content details > summary.entry-title:hover {
+  color: var(--sidebar-accent-foreground);
+  background-color: var(--accent);
+}
+.sidebar-content .accordion-content details > summary.entry-title:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: -2px;
+}
+.sidebar-content .accordion-content details > .accordion-content {
+  margin-block: calc(var(--spacing) * 1);
+  margin-inline-start: calc(var(--spacing) * 3);
+  padding-inline-start: calc(var(--spacing) * 1);
+  border-inline-start: 1px solid var(--border);
 }
 
 /* The same mistake as `a.entry-link` above, in the prev/next footer: the theme
