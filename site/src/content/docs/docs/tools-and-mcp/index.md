@@ -2,7 +2,7 @@
 title: "Tools & MCP"
 description: "Connect powerful tools to your Kiln tasks"
 ---
-Kiln allows connecting to tools such as [Kiln Search Tools (RAG)](/docs/documents-and-search-rag/) or third party tools via via [Model Context Protocol (MCP)](https://modelcontextprotocol.io). You can also write your own tools in Python with [Code Tools](/docs/tools-and-mcp/code-tools/). These tools can give your Kiln tasks powerful new capabilities.
+Kiln allows connecting to tools such as [Kiln Search Tools (RAG)](/docs/documents-and-search-rag/) or third party tools via via [Model Context Protocol (MCP)](https://modelcontextprotocol.io). You can also write your own tools in Python with [Code Tools](/docs/tools-and-mcp/code-tools/). To run your agent and evals against a reproducible copy of your tools and data, connect an [OpenEnv](/docs/evals-and-specs/openenv/) server. These tools can give your Kiln tasks powerful new capabilities.
 
 ## Video Walkthrough
 
@@ -29,6 +29,12 @@ See the [Documents & Search](/docs/documents-and-search-rag/) docs for details.
 You can write your own tools in Python, without leaving Kiln. A code tool can call other tools it's been granted access to, which makes it ideal for batching, filtering, and cleaning up messy interfaces before the model ever sees them.
 
 Open "Tools" > "Add Tools" > "Code Tool" to create one. See the [Code Tools](/docs/tools-and-mcp/code-tools/) docs for details.
+
+### OpenEnv Servers
+
+An [OpenEnv](/docs/evals-and-specs/openenv/) server serves your agent's tools and data from a starting state you control, so every run starts from a known state and nothing touches a real system. That makes it well suited to evals.
+
+Open "Tools" > "Add Tools" > "OpenEnv Servers" > "Connect" to connect one. See the [OpenEnv](/docs/evals-and-specs/openenv/) docs for details.
 
 ### Powerful Example Tools: Web Search, Python Interpreter, and more
 
