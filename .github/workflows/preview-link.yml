@@ -1,0 +1,68 @@
+# Posts the branch's Cloudflare preview URL on each pull request.
+#
+# Workers Builds builds a Preview for every branch, but since the move to
+# per-branch Previews (Dec 2026) its GitHub app only writes a check run that
+# links to the Cloudflare dashboard, which the team cannot open. The pull
+# request comment that used to list the Preview URL no longer appears. Until
+# Cloudflare fixes that, this workflow posts the URL itself.
+#
+# The URL is computed, not read from Cloudflare: a Preview's workers.dev URL is
+# `<preview-name>-<worker>.<subdomain>.workers.dev`, and Workers Builds names
+# the Preview after the branch. The slug rule below (lowercase, anything other
+# than a-z, 0-9 and `-` becomes `-`) is inferred from the Preview names seen in
+# the dashboard (`sfierro/openenv` -> `sfierro-openenv`, `claude/spec-
+# implement-3iykb2` -> `claude-spec-implement-3iykb2`), not from documentation.
+# A hostname label is at most 63 characters; how Cloudflare shortens a longer
+# Preview name is unknown, so a long branch name gets the link with a caveat.
+#
+# The URL is stable for the branch and always serves its latest build, so the
+# comment is posted once and not updated on later pushes. `synchronize` is
+# there so pull requests opened before this workflow existed get the comment
+# on their next push; once the comment exists, the job is a no-op.
+name: Preview link
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  comment:
+    name: Comment the preview URL
+    # Workers Builds does not build forks, and a fork PR's token cannot comment.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      PR: ${{ github.event.pull_request.number }}
+      WORKER: kiln-docs
+      SUBDOMAIN: scosman
+      MARKER: "<!-- kiln-docs-preview-link -->"
+    steps:
+      - name: Post the preview URL
+        run: |
+          set -euo pipefail
+
+          if gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+              --jq '.[].body' | grep -qF "$MARKER"; then
+            echo "Preview link already posted."
+            exit 0
+          fi
+
+          slug=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' \
+            | sed -E 's/[^a-z0-9-]+/-/g; s/-+/-/g; s/^-+//; s/-+$//')
+          label="$slug-$WORKER"
+
+          url="https://$label.$SUBDOMAIN.workers.dev/"
+          body=$(printf '%s\n**Docs preview:** %s\n\nServes the latest push to `%s` once the **Workers Builds: %s** check is green.' \
+            "$MARKER" "$url" "$BRANCH" "$WORKER")
+          if [ "${#label}" -gt 63 ]; then
+            body=$(printf '%s\n\nThis branch name is long (`%s` is %s characters, a hostname label allows 63), so Cloudflare may shorten the Preview name and this link may not resolve.' \
+              "$body" "$label" "${#label}")
+          fi
+
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" --jq '.html_url'
