@@ -1208,6 +1208,9 @@ cannot be moved into the repo.
 {
   "name": "kiln-docs",
   "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "[ -d site/dist ] || (cd site && npm ci && npm run build)"
+  },
   "assets": {
     "directory": "./site/dist",
     "not_found_handling": "404-page",
@@ -1221,6 +1224,15 @@ cannot be moved into the repo.
 - **`name` must match the Worker's name in the dashboard.** If it does not, the
   build fails. This is the first thing to check against a build that fails
   before it runs the build command.
+- **`build.command` is how preview builds get built.** Preview builds ignore
+  the dashboard Build command: their build log shows "Build command: None"
+  whatever the Previews Base tab says, and `wrangler preview` then fails with
+  "The directory specified by the "assets.directory" field … does not exist".
+  Wrangler runs `build.command` before it reads `assets.directory`, for both
+  `wrangler deploy` and `wrangler preview`. The `[ -d site/dist ] ||` guard
+  skips it when the dashboard Build command has already built `site/dist`
+  (production), so production builds once. Locally, delete a stale `site/dist`
+  before running Wrangler by hand, or it uploads the stale build.
 - **`not_found_handling: "404-page"` has to be explicit.** Pages inferred it
   from the presence of `404.html`; Workers does not. Without it a URL with no
   asset gets Workers' default rather than `site/dist/404.html`.
@@ -1238,7 +1250,7 @@ cannot be moved into the repo.
 
 | Setting | Value |
 | --- | --- |
-| Build command | `cd site && npm ci && npm run build` |
+| Build command | `cd site && npm ci && npm run build` *(production branch; preview builds don't use it — `build.command` in `wrangler.jsonc` builds them)* |
 | Deploy command | `npx wrangler deploy` *(production branch)* |
 | Preview command | `npx wrangler preview` *(every other branch)* |
 | Root directory | *(leave unset — the repo root)* |

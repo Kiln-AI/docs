@@ -16,6 +16,16 @@
 {
   "name": "kiln-docs",
   "compatibility_date": "2026-12-01",
+  // Preview builds ignore the dashboard's Build command: the build log shows
+  // "Build command: None" whatever the Previews Base tab says, so `wrangler
+  // preview` ran against a `site/dist` that was never built. Wrangler runs
+  // this before it reads `assets.directory`, on every deploy and preview. The
+  // guard skips it when the dashboard build has already produced `site/dist`
+  // (production), so production does not build twice. Locally, delete a stale
+  // `site/dist` before running Wrangler by hand.
+  "build": {
+    "command": "[ -d site/dist ] || (cd site && npm ci && npm run build)"
+  },
   "assets": {
     "directory": "./site/dist",
     // Pages inferred this from the presence of 404.html; Workers requires it
