@@ -418,10 +418,10 @@ the `.md` endpoints were built. Note what that does and does not establish:
 GitBook served a markdown copy of every page at the same spelling — confirmed
 by fetching `/docs/quickstart.md` from live GitBook on 2026-12-01
 (`200 text/markdown`). These rows still assert our build output, not GitBook's
-URL inventory — which is why the verifier's "201 paths" are 153 non-`.md`
+URL inventory — which is why the verifier's "207 paths" are 159 non-`.md`
 inventory paths plus 48 `.md` paths, of which 47 are build-output assertions and
 one (the deleted Automatic Prompt Optimizer page's) is a real GitBook URL that
-now redirects — not 201 old URLs.
+now redirects — not 207 old URLs.
 
 `/sitemap.xml` is a `structural` row because `@astrojs/sitemap` can only emit
 `sitemap-index.xml`; that is the URL to give Search Console, and the redirect
@@ -576,7 +576,7 @@ in `package.json`.** Callers pass only their oracle, because the floor has to
 move in step with the inventory and a floor only some callers pass has stopped
 being a floor.
 
-It is **201** today: 153 non-`.md` URLs from the inventory, plus 48 `.md`
+It is **207** today: 159 non-`.md` URLs from the inventory, plus 48 `.md`
 paths — 47 identity rows that assert our own build output, and the deleted
 Automatic Prompt Optimizer page's `.md`, which redirects.
 
@@ -629,8 +629,9 @@ them like this rather than rebuilding:
    the human-supplied rows (`alias`, `crawl`, `gsc`, `manual`) verbatim, prints
    what changed, and rewrites `public/_redirects`.
 
-   94 of the 153 rows are generated ones, so a refresh rewrites those and
-   preserves the other 59: 6 `alias` rows and 53 `manual` rows — the pages
+   94 of the 159 rows are generated ones, so a refresh rewrites those and
+   preserves the other 65: 6 `alias` rows, 6 `gsc` rows (GitBook space URLs
+   Search Console reported as 404) and 53 `manual` rows — the pages
    that postdate the sitemap snapshot, the rows that replace the deleted
    Automatic Prompt Optimizer page, and the GitBook-history moves the probe
    confirmed. That split is load-bearing: those rows cannot be derived from `ref/`,
@@ -1326,7 +1327,7 @@ proves:
 | `npm test` | The Python and JS suites: chain-flattening, duplicate detection, the redirect verifier's own logic, the QA detectors. |
 | `npm run redirects:check` | `public/_redirects` still matches `redirects.csv` — nobody hand-edited one without the other. |
 | `npm run build` | Builds, **and** every internal link resolves, the stale-anchor list is current, `dist/_headers` was written, and no unoptimized image original leaked into `dist/_astro`. |
-| `npm run verify:redirects -- --dist dist` | All 201 paths resolve when the rules in `dist/_redirects` are applied — offline, so this is about the rules, not the host. |
+| `npm run verify:redirects -- --dist dist` | All 207 paths resolve when the rules in `dist/_redirects` are applied — offline, so this is about the rules, not the host. |
 | `npm run qa` | No residual GitBook markup in the content sources. |
 
 This is the set CI runs on every PR, in the same order, **plus `npm run qa`** —
@@ -1568,8 +1569,8 @@ ranking signals on.
 
 **While a 302 window is open, `--refresh-csv` closes it.** The refresh
 rebuilds every generated row from `ref/` — `sitemap`, `alias-generated`,
-`structural` and `md-endpoint`, which today is 94 of the 153 — and writes
-them back at their default `301`. The other 59 (53 `manual`, 6 `alias`) keep
+`structural` and `md-endpoint`, which today is 94 of the 159 — and writes
+them back at their default `301`. The other 65 (53 `manual`, 6 `alias`, 6 `gsc`) keep
 whatever status they are given, so a 302 window has to be closed on them by hand. Verified: a
 CSV with all generated rows at `302` comes out of a refresh with them all at
 `301`. So running
