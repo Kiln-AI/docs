@@ -189,3 +189,14 @@ old_path,new_path,status,source
 /getting-started/python-library-quickstart/,/developers/python-library-quickstart/,301,manual
 /getting-started/quickstart,/docs/quickstart/,301,manual
 /getting-started/quickstart/,/docs/quickstart/,301,manual
+# 2026-12-07: GitBook-era URLs Search Console reports as 404 on docs.kiln.app (Page indexing >
+# Not found, crawled 2026-12-02..04). /kiln-ai-docs and /docs/kiln-ai-docs are the old
+# GitBook space slug ("Kiln AI Docs"); /spaces/EJ4b8A4QiEQlOGbYkXDX is GitBook's ID-based URL
+# for that space. All go to the docs home. Not ported, deliberately left as 404: /$ (a
+# malformed URL) and /~gitbook/* (GitBook's own API endpoints, never pages).
+/kiln-ai-docs,/,301,gsc
+/kiln-ai-docs/,/,301,gsc
+/docs/kiln-ai-docs,/,301,gsc
+/docs/kiln-ai-docs/,/,301,gsc
+/spaces/EJ4b8A4QiEQlOGbYkXDX,/,301,gsc
+/spaces/EJ4b8A4QiEQlOGbYkXDX/,/,301,gsc
