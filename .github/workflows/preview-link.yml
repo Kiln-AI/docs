@@ -12,13 +12,19 @@
 # than a-z, 0-9 and `-` becomes `-`) is inferred from the Preview names seen in
 # the dashboard (`sfierro/openenv` -> `sfierro-openenv`, `claude/spec-
 # implement-3iykb2` -> `claude-spec-implement-3iykb2`), not from documentation.
-# A hostname label is at most 63 characters; how Cloudflare shortens a longer
-# Preview name is unknown, so a long branch name gets the link with a caveat.
+# A hostname label is at most 63 characters, so Cloudflare cuts the Preview
+# name to fit: `<preview-name>-kiln-docs` is truncated to 63, i.e. the name to
+# 53 characters (seen on `claude/preview-link-action-with-a-deliberately-very-
+# long-branch-name-to-test-truncation`, whose Preview URL starts
+# `claude-preview-link-action-with-a-deliberately-very-l-kiln-docs`). Whether
+# Cloudflare also drops a hyphen left at the end of the cut is unverified; this
+# drops it, as slug functions usually do.
 #
-# The URL is stable for the branch and always serves its latest build, so the
-# comment is posted once and not updated on later pushes. `synchronize` is
-# there so pull requests opened before this workflow existed get the comment
-# on their next push; once the comment exists, the job is a no-op.
+# The URL is stable for the branch and always serves its latest build, so there
+# is one comment per pull request. Each run rewrites it only if its text has
+# changed, so a fix to this workflow corrects comments already posted.
+# `synchronize` is there so pull requests opened before this workflow existed
+# get the comment on their next push.
 name: Preview link
 
 on:
@@ -47,22 +53,20 @@ jobs:
         run: |
           set -euo pipefail
 
-          if gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
-              --jq '.[].body' | grep -qF "$MARKER"; then
-            echo "Preview link already posted."
-            exit 0
-          fi
-
           slug=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' \
             | sed -E 's/[^a-z0-9-]+/-/g; s/-+/-/g; s/^-+//; s/-+$//')
-          label="$slug-$WORKER"
-
-          url="https://$label.$SUBDOMAIN.workers.dev/"
+          max=$((63 - ${#WORKER} - 1))
+          slug=$(printf '%s' "${slug:0:$max}" | sed -E 's/-+$//')
+          url="https://$slug-$WORKER.$SUBDOMAIN.workers.dev/"
           body=$(printf '%s\n**Docs preview:** %s\n\nServes the latest push to `%s` once the **Workers Builds: %s** check is green.' \
             "$MARKER" "$url" "$BRANCH" "$WORKER")
-          if [ "${#label}" -gt 63 ]; then
-            body=$(printf '%s\n\nThis branch name is long (`%s` is %s characters, a hostname label allows 63), so Cloudflare may shorten the Preview name and this link may not resolve.' \
-              "$body" "$label" "${#label}")
-          fi
 
-          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" --jq '.html_url'
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq "map(select(.body | contains(\"$MARKER\")))[0].id // empty")
+          if [ -z "$existing" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" --jq '.html_url'
+          elif [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/comments/$existing" --jq '.body')" != "$body" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing" -f body="$body" --jq '.html_url'
+          else
+            echo "Preview link already up to date."
+          fi
