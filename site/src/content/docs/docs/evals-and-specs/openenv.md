@@ -6,6 +6,13 @@ An [OpenEnv](https://github.com/openenv/OpenEnv) server is an environment that s
 
 That matters most for evals. An agent whose tools write to a real database, or read data that changes, can't be evaluated reliably: the same input gives a different result tomorrow, and a test run might send a real email. Run it against an OpenEnv server instead, and each eval case starts in its own fresh copy of the world, and the judge can check what the agent actually changed.
 
+<figure style="max-width:600px">
+
+![The same agent and tools, pointed at production systems or at an OpenEnv server for evals](../../../../assets/openenv-overview.png)
+
+<figcaption><p>In production your agent's tools reach real systems. In evals, the same tools reach an OpenEnv server instead.</p></figcaption>
+</figure>
+
 :::tip
 **Build an OpenEnv server with Kiln Seahaven**
 
@@ -160,6 +167,8 @@ Any OpenEnv environment works with Kiln, and you don't write any Kiln-specific c
 * **On your own**: build it with OpenEnv directly, or use one you already have. A few settings make it work much better with Kiln.
 
 #### With Kiln Seahaven
+
+<div style="position:relative;padding-bottom:56.25%;height:0;margin:1.5rem 0;"><iframe src="https://www.youtube.com/embed/E1l-EKsO0Q8" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;border-radius:8px" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen title="Kiln Seahaven video"></iframe></div>
 
 [Kiln Seahaven](https://github.com/Kiln-AI/Seahaven) does the heavy lifting for you. You write your world's tables and tools, and it handles the rest:
 
