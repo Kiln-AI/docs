@@ -126,11 +126,7 @@ Our demo use case was quite reasonably priced.
 | ------------------------------------- | -------------------------- | ---------- |
 | Training Data Generation              | OpenRouter                 | $2.06      |
 | Fine-tuning 5x Llama models + Mixtral | Fireworks                  | $1.47      |
-| ~~Fine-tuning GPT-4o Mini~~           | ~~OpenAI (no longer supported)~~ | ~~$2.03~~ |
-| ~~Fine-tuning GPT-4o~~                | ~~OpenAI (no longer supported)~~ | ~~$16.91~~ |
 | Fine-tuning Llama 3.2 (1b & 3b)       | Unsloth on Google Colab T4 | $0.00      |
-
-If it wasn't for GPT-4o, the whole project would have cost less than $6!
 
 Meanwhile our fastest fine-tune (Llama 3.2 1b) is about 10x faster and 150x cheaper than the models we used during synthetic data generation (source:OpenRouter perf stats & prices).
 
