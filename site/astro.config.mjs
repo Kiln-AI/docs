@@ -10,6 +10,7 @@ import rehypeInlineImages from './scripts/rehype_inline_images.mjs';
 import {
   markdownContentType,
   pagefindIgnoreMarkdownActions,
+  mobileNavWithGroups,
   themeFonts,
   optimizedImagesOnly,
   staleAnchorsStillStale,
@@ -91,7 +92,7 @@ export default defineConfig({
     // line; see the plugin for which images count.
     rehypePlugins: [rehypeInlineImages],
   },
-  vite: { plugins: [pagefindIgnoreMarkdownActions()] },
+  vite: { plugins: [pagefindIgnoreMarkdownActions(), mobileNavWithGroups()] },
   site: SITE,
   // Set explicitly rather than inherited from Astro's defaults: the canonical
   // URL form is what `redirects.csv` targets and what Starlight stamps into
