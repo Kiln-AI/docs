@@ -274,3 +274,38 @@ site-search dialog {
 #starlight__search .pagefind-ui__search-input:focus-visible {
   outline: none;
 }
+
+/* Search on phones. starlight-theme-black hides the search box entirely below
+   48rem, leaving phones no way to search. Bring it back as an icon button at
+   the right of the nav bar, the way Starlight itself does it; at 48rem and
+   up the theme's full-width box takes over unchanged. */
+@media (max-width: 47.999rem) {
+  site-search {
+    display: flex;
+  }
+  /* The header spaces its three parts evenly, which strands the icon in the
+     middle of the bar; let its wrapper take the free space so the icon sits
+     beside the GitHub and theme icons. */
+  .header > div:has(> site-search) {
+    flex: 1;
+  }
+  /* The divider separates the box from the theme toggle, which phones hide. */
+  site-search::after {
+    display: none;
+  }
+  site-search > button[data-open-modal] {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    justify-content: center;
+    cursor: pointer;
+  }
+  site-search > button[data-open-modal] svg {
+    display: block;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  site-search > button[data-open-modal] > span {
+    display: none;
+  }
+}

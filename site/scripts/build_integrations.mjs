@@ -329,3 +329,34 @@ export function pagefindIgnoreMarkdownActions() {
 		},
 	};
 }
+
+/**
+ * Vite plugin: render the phone menu with `src/components/MobileNav.astro`
+ * instead of the theme's. The theme's drops every nested sidebar group (Evals,
+ * Fine Tuning, ...), and it cannot be overridden through Starlight: it is
+ * imported by the theme's `MobileNavTrigger`, inside its `SiteTitle` override,
+ * and neither `NavBar` nor `MobileNav` is exported for a `SiteTitle` of our own
+ * to reuse. So the one import is redirected here. Fails the build if the
+ * theme stops importing it, rather than silently shipping the broken menu.
+ */
+export function mobileNavWithGroups() {
+	const replacement = fileURLToPath(new URL('../src/components/MobileNav.astro', import.meta.url));
+	// The component itself, not its `?astro&type=style|script` sub-modules.
+	const isTrigger = (id) =>
+		id?.includes('starlight-theme-black') && id.endsWith('MobileNavTrigger.astro');
+	return {
+		name: 'kiln-mobile-nav-with-groups',
+		enforce: 'pre',
+		resolveId(source, importer) {
+			return source === './MobileNav.astro' && isTrigger(importer) ? replacement : null;
+		},
+		transform(code, id) {
+			if (!isTrigger(id) || code.includes('./MobileNav.astro')) return null;
+			throw new Error(
+				`mobileNavWithGroups: ${id} no longer imports ./MobileNav.astro, so the phone menu ` +
+					"would be the theme's again, without nested sidebar groups. Find where the theme " +
+					'renders the menu now and point that import at src/components/MobileNav.astro.',
+			);
+		},
+	};
+}

@@ -1,0 +1,103 @@
+---
+/**
+ * One level of the phone menu's sidebar tree (see MobileNav.astro). Links
+ * render as rows; groups render as a collapsible row whose contents are this
+ * component again, one level in.
+ */
+import type { StarlightRouteData } from '@astrojs/starlight/route-data';
+
+type SidebarEntry = StarlightRouteData['sidebar'][number];
+
+interface Props {
+  entries: SidebarEntry[];
+}
+
+const { entries } = Astro.props;
+
+const holdsCurrent = (entry: SidebarEntry): boolean =>
+  entry.type === 'link' ? entry.isCurrent : entry.entries.some(holdsCurrent);
+---
+
+<div class="mobile-nav-links">
+  {
+    entries.map((entry) =>
+      entry.type === 'link' ? (
+        <a
+          href={entry.href}
+          {...entry.attrs}
+          aria-current={entry.isCurrent ? 'page' : undefined}
+          data-active={entry.isCurrent}
+        >
+          {entry.label}
+        </a>
+      ) : (
+        <details open={holdsCurrent(entry) || !entry.collapsed}>
+          <summary>
+            {entry.label}
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+              <path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <Astro.self entries={entry.entries} />
+        </details>
+      ),
+    )
+  }
+</div>
+
+<style>
+  .mobile-nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  a,
+  summary {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 500;
+    color: var(--foreground);
+    text-decoration: inherit;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  a[aria-current='page'] {
+    color: var(--sl-color-text-accent);
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary svg {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    transition: transform 0.15s ease;
+  }
+  details[open] > summary svg {
+    transform: rotate(90deg);
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Open contents sit under a guide line, as nested groups do in the desktop
+     sidebar, so it is clear where a group ends. */
+  details > .mobile-nav-links {
+    margin-top: 0.75rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid var(--border);
+  }
+  details > .mobile-nav-links a,
+  details > .mobile-nav-links summary {
+    font-size: 1.125rem;
+  }
+</style>
