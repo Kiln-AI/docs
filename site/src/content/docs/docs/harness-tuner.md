@@ -2,7 +2,7 @@
 title: "Kiln Harness Tuner"
 description: "Automatically tune your agent's harness: tools, prompts, skills, model and settings."
 ---
-[Kiln Harness Tuner](https://github.com/Kiln-AI/harness-tuner) automatically improves an AI agent by tuning its harness: the tools, prompts, skills, model and settings around the model. It is free, open source, and runs on your machine alongside the Kiln app.
+[Kiln Harness Tuner](https://github.com/Kiln-AI/Kiln/tree/main/app/harness-tuner) automatically improves an AI agent by tuning its harness: the tools, prompts, skills, model and settings around the model. It is free and open source. It is part of [Kiln](https://github.com/Kiln-AI/Kiln): Kiln Desktop includes it, and it runs on your machine with the Kiln app.
 
 Most optimizers tune only the prompt. Harness Tuner tunes everything around the model, and uses your [Kiln evals](/docs/evals-and-specs/) to measure every change.
 
@@ -37,7 +37,7 @@ Harness Tuner runs experiments in a loop. Each experiment builds a new run confi
 
 ## What You Need
 
-* **The Kiln app**, running on the same machine. See the [quickstart](/docs/quickstart/).
+* **The Kiln app**, running on the same machine, at the release that matches the tuner. The tuner checks the release when it starts, and names the release it needs. See the [quickstart](/docs/quickstart/).
 * **A Kiln task with at least one run configuration.** This is the agent you want to tune, and the starting point for experiments. Single-turn and multi-turn [tasks](/docs/tasks/) are both supported.
 * **Evals**, each with a training and a validation dataset. See [Evals Drive Quality](/docs/harness-tuner/#evals-drive-quality) below.
 * **A coding agent:** Claude Code (the default), Codex or OpenCode. The tuner's agents run on your subscription.
@@ -45,7 +45,7 @@ Harness Tuner runs experiments in a loop. Each experiment builds a new run confi
 * [**uv**](https://docs.astral.sh/uv/), to install it.
 * **Linux, or macOS on Apple silicon.** Windows is not supported.
 
-The [install guide](https://github.com/Kiln-AI/harness-tuner/blob/main/docs/install.md) has a check and a fix for each requirement.
+The [install guide](https://github.com/Kiln-AI/Kiln/blob/main/app/harness-tuner/docs/install.md) has a check and a fix for each requirement.
 
 ## Quickstart
 
@@ -56,15 +56,17 @@ uv tool install harness-tuner
 harness-tuner
 ```
 
+The `harness-tuner` command runs the tuner from the matching Kiln desktop release, and downloads that release if it is not on your machine. From a clone of the [Kiln repository](https://github.com/Kiln-AI/Kiln), run `uv run harness-tuner` at the repository root.
+
 It walks you through the rest: connecting to Kiln, picking the project and task to tune, and setting a goal, a budget and a time limit. It then works until the budget or the time runs out, writes a report, and prints where to find it.
 
 To try it first on a small example, run the demo. It copies a small moderation task into a new Kiln project and tunes it. The demo needs an OpenRouter API key in Kiln, and costs about $2.
 
 ```bash
-harness-tuner --demo
+harness-tuner --demo-project
 ```
 
-See [tuning your own task](https://github.com/Kiln-AI/harness-tuner/blob/main/docs/your-own-task.md) for a full walkthrough.
+See [tuning your own task](https://github.com/Kiln-AI/Kiln/blob/main/app/harness-tuner/docs/your-own-task.md) for a full walkthrough.
 
 ## Evals Drive Quality
 
@@ -99,7 +101,7 @@ Harness Tuner is free, but it makes LLM API calls. A small agent with a small ev
 * **Your agent and evals** bill to the provider keys in Kiln. You set a budget for these at start-up, and the tuner starts no new work once it is spent.
 * **The tuner's own agents** run on your coding agent subscription. The budget does not count this usage.
 
-See the [cost guide](https://github.com/Kiln-AI/harness-tuner/blob/main/docs/costs.md) to estimate a run before you start it.
+See the [cost guide](https://github.com/Kiln-AI/Kiln/blob/main/app/harness-tuner/docs/costs.md) to estimate a run before you start it.
 
 ## Harness Tuning vs Fine Tuning
 
@@ -121,8 +123,8 @@ The two work together. Harness Tuner can use the fine-tuned models in your proje
 
 ## Learn More
 
-* [Harness Tuner on GitHub](https://github.com/Kiln-AI/harness-tuner): the README, FAQ and source code.
-* [How it works](https://github.com/Kiln-AI/harness-tuner/blob/main/docs/how-it-works.md): the whole loop, with a diagram.
-* [Objectives and models](https://github.com/Kiln-AI/harness-tuner/blob/main/docs/objectives.md): what to optimize, and which models it may use.
-* [CLI reference](https://github.com/Kiln-AI/harness-tuner/blob/main/docs/cli.md): every command and flag.
-* [Limitations](https://github.com/Kiln-AI/harness-tuner/blob/main/docs/limitations.md): what it doesn't do. Read it before planning a long run.
+* [Harness Tuner on GitHub](https://github.com/Kiln-AI/Kiln/tree/main/app/harness-tuner): the README, FAQ and source code, in the Kiln repository.
+* [How it works](https://github.com/Kiln-AI/Kiln/blob/main/app/harness-tuner/docs/how-it-works.md): the whole loop, with a diagram.
+* [Objectives and models](https://github.com/Kiln-AI/Kiln/blob/main/app/harness-tuner/docs/objectives.md): what to optimize, and which models it may use.
+* [CLI reference](https://github.com/Kiln-AI/Kiln/blob/main/app/harness-tuner/docs/cli.md): every command and flag.
+* [Limitations](https://github.com/Kiln-AI/Kiln/blob/main/app/harness-tuner/docs/limitations.md): what it doesn't do. Read it before planning a long run.
